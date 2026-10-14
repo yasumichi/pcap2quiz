@@ -8,12 +8,15 @@
 
 ## 主な特徴
 
-- 🔍 **多角的なPCAPトラフィック解析**
-  - PyShark を利用し、Top Talkers（IPペア）、DNSクエリ、HTTPリクエスト、TLS SNI、SMBコマンド等のフロー統計を抽出。
+- 🔍 **多角的なPCAPトラフィック解析 & ディープパケットインスペクション (DPI)**
+  - PyShark によるマクロ統計（Top Talkers、DNSクエリ、HTTPリクエスト、TLS SNI、SMBコマンド等）を抽出。
+  - `tshark -V -x` による全レイヤーヘッダ詳細および Hex/ASCII 生ペイロードダンプの抽出。
+  - 大量データに対応するため、パケットを複数チャンクに自動分割してLLMとやり取りする 2段階処理（Map-Reduce）を採用。
 - 🤖 **Structured Output (JSON) による高信頼なクイズ生成**
   - Ollama の JSON Schema 構造化出力を活用し、コードブロックの混入やレイアウト崩れのない安定したクイズデータを生成。
 - 🛡️ **客観的解析と誤検知（False Positive）対策プロンプト**
   - 攻撃の決めつけを防止し、正常なトラフィックの場合は「正常判定の根拠」や「プロトコル理解」を問う実践的な問題を作成。
+  - ペイロード内の文字列、コマンド、データ、ヘッダフラグ等の具体的な客観的事実に基づいた深い解析問題を生成。
 - 🎨 **SOC風インタラクティブHTML**
   - Tailwind CSS を埋め込んだダークモードデザイン。
   - 選択肢クリック時の即時正誤判定、解説表示、スコア集計、再挑戦機能を備えたシングルファイルHTMLを出力。
@@ -25,7 +28,7 @@
 ## 動作要件
 
 - Python 3.10 以上
-- [Wireshark / tshark](https://www.wireshark.org/) （PyShark のパケット解析に必要）
+- [Wireshark / tshark](https://www.wireshark.org/) （PyShark および詳細パケット・ペイロード解析に必要）
 - [Ollama](https://ollama.com/) （Local LLM サーバー）
   - 使用モデル例: `gemma:4`, `gemma2` など
 
@@ -52,7 +55,7 @@ pip install .
 pip install -e .
 ```
 
-> **注意:** PyShark を動作させるために、システムに `tshark` (Wireshark) がインストールされている必要があります。
+> **注意:** パケット解析を動作させるために、システムに `tshark` (Wireshark) がインストールされている必要があります。
 
 ---
 
@@ -69,7 +72,7 @@ pcap2quiz sample.pcap
 
 - `sample/sample.html` (インタラクティブHTMLクイズ)
 - `sample/sample_aiken.txt` (Moodle用Aiken形式テキスト)
-- `sample/summary.txt` (パケット解析要約)
+- `sample/summary.txt` (パケット解析要約 & チャンク別詳細解析レポート)
 - `sample/prompt.txt` (LLM送信プロンプト)
 - `sample/response.json` (LLM応答の生JSON)
 
@@ -91,7 +94,10 @@ pcap2quiz <pcap_file> [options]
 | `--html-only` | | `False` | HTML形式のクイズのみ出力 |
 | `--aiken-only` | | `False` | Aiken形式のクイズのみ出力 |
 | `--max-packets` | | `500` | 解析する最大パケット数 |
-| `--prompt-template` | | デフォルト参照 | プロンプトテンプレートファイルパス |
+| `--chunk-size` | | `15` | 1チャンクあたりのパケット数 |
+| `--no-deep` | | `False` | ディープ解析（ペイロード・全項目抽出）を行わず表層サマリのみでクイズ生成 |
+| `--prompt-template` | | デフォルト参照 | クイズ生成プロンプトテンプレートファイルパス |
+| `--chunk-prompt-template` | | デフォルト参照 | チャンク解析プロンプトテンプレートファイルパス |
 
 ---
 

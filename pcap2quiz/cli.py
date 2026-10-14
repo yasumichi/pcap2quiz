@@ -10,6 +10,7 @@ import pyshark
 import ollama
 
 from pcap2quiz.parsers import get_default_manager
+from pcap2quiz.deep_packet import run_deep_packet_pipeline
 
 
 # --- Python 3.12+ / 3.14 互換性問題への修正パッチ ---
@@ -23,37 +24,42 @@ if not hasattr(asyncio, "SafeChildWatcher"):
     asyncio.SafeChildWatcher = DummyChildWatcher
 # ----------------------------------------------------
 
-QUIZ_JSON_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "title": {"type": "string"},
-        "description": {"type": "string"},
-        "questions": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "id": {"type": "integer"},
-                    "question": {"type": "string"},
-                    "options": {
-                        "type": "object",
-                        "properties": {
-                            "A": {"type": "string"},
-                            "B": {"type": "string"},
-                            "C": {"type": "string"},
-                            "D": {"type": "string"}
+def get_quiz_json_schema(num_questions=10):
+    """
+    指定された問題数（minItems）を強制する JSON Schema を生成して返す
+    """
+    return {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "description": {"type": "string"},
+            "questions": {
+                "type": "array",
+                "minItems": num_questions,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "integer"},
+                        "question": {"type": "string"},
+                        "options": {
+                            "type": "object",
+                            "properties": {
+                                "A": {"type": "string"},
+                                "B": {"type": "string"},
+                                "C": {"type": "string"},
+                                "D": {"type": "string"}
+                            },
+                            "required": ["A", "B", "C", "D"]
                         },
-                        "required": ["A", "B", "C", "D"]
+                        "answer": {"type": "string"},
+                        "explanation": {"type": "string"}
                     },
-                    "answer": {"type": "string"},
-                    "explanation": {"type": "string"}
-                },
-                "required": ["id", "question", "options", "answer", "explanation"]
+                    "required": ["id", "question", "options", "answer", "explanation"]
+                }
             }
-        }
-    },
-    "required": ["title", "description", "questions"]
-}
+        },
+        "required": ["title", "description", "questions"]
+    }
 
 
 def extract_pcap_summary(pcap_path, max_packets=500):
@@ -95,6 +101,30 @@ def extract_pcap_summary(pcap_path, max_packets=500):
     return summary_text
 
 
+def repair_truncated_quiz_json(content):
+    """
+    LLMのコンテキスト上限等で末尾が途切れた不完全なJSON文字列から、
+    完全に生成完了している問題オブジェクトを救出・修復する
+    """
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        pass
+
+    last_brace = content.rfind('}')
+    while last_brace != -1:
+        candidate = content[:last_brace + 1].strip()
+        candidate_closed = candidate + ']}'
+        try:
+            data = json.loads(candidate_closed)
+            if 'questions' in data and isinstance(data['questions'], list) and len(data['questions']) > 0:
+                return data
+        except json.JSONDecodeError:
+            pass
+        last_brace = content.rfind('}', 0, last_brace)
+    return None
+
+
 def generate_quiz_with_ollama(summary_text, pcap_filename, num_questions=10, model_name="gemma:4", prompt_template_path=None):
     """
     Ollama経由でJSON Schemaに従ってクイズデータを構造化出力として取得
@@ -121,23 +151,35 @@ def generate_quiz_with_ollama(summary_text, pcap_filename, num_questions=10, mod
         print(f"[!] プロンプトテンプレートのフォーマットエラー (未知の変数キー {e}): {prompt_template_path}")
         sys.exit(1)
 
+    schema = get_quiz_json_schema(num_questions)
+
     response = ollama.chat(
         model=model_name,
         messages=[{"role": "user", "content": prompt}],
-        format=QUIZ_JSON_SCHEMA,
+        format=schema,
         options={
             "temperature": 0.3,
             "num_predict": 8192,
-            "num_ctx": 8192,
+            "num_ctx": 16384,
         }
     )
 
     content = response['message']['content']
     try:
         data = json.loads(content)
+        actual_questions = len(data.get("questions", []))
+        if actual_questions < num_questions:
+            print(f"[!] 警告: 生成された問題数 ({actual_questions}問) が指定問題数 ({num_questions}問) より少ないです。")
         return data, prompt
     except json.JSONDecodeError as e:
-        print(f"[!] Ollamaからの応答をJSONとしてパースできませんでした: {e}")
+        print(f"[*] 不完全なJSON応答を検出しました。生成済みの問題を救出・修復中...")
+        repaired_data = repair_truncated_quiz_json(content)
+        if repaired_data and len(repaired_data.get("questions", [])) > 0:
+            count = len(repaired_data["questions"])
+            print(f"[+] トークン上限等により途切れた応答から {count} 問を正常に救出・復元しました。")
+            return repaired_data, prompt
+
+        print(f"[!] Ollamaからの応答をJSONとしてパース・修復できませんでした: {e}")
         print("Raw Content:\n", content)
         sys.exit(1)
 
@@ -193,7 +235,10 @@ def main():
     parser.add_argument("--html-only", action="store_true", help="HTML形式のクイズのみ出力")
     parser.add_argument("--aiken-only", action="store_true", help="Aiken形式のクイズのみ出力")
     parser.add_argument("--max-packets", type=int, default=500, help="解析する最大パケット数 (デフォルト: 500)")
+    parser.add_argument("--chunk-size", type=int, default=15, help="1チャンクあたりのパケット数 (デフォルト: 15)")
+    parser.add_argument("--no-deep", action="store_true", help="ディープ解析を行わず従来の表層サマリのみでクイズを生成")
     parser.add_argument("--prompt-template", help="プロンプトテンプレートファイルパス (デフォルト: templates/quiz_prompt.txt)")
+    parser.add_argument("--chunk-prompt-template", help="チャンク解析用プロンプトテンプレートファイルパス (デフォルト: templates/chunk_analysis_prompt.txt)")
 
     args = parser.parse_args()
 
@@ -209,9 +254,26 @@ def main():
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    # 1. 表層・マクロ統計サマリの抽出
     summary = extract_pcap_summary(args.pcap, max_packets=args.max_packets)
+
+    # 2. ディープパケットインスペクション (DPI) & 2段階チャンク解析 (Map Phase)
+    if not args.no_deep:
+        deep_summary = run_deep_packet_pipeline(
+            args.pcap,
+            pcap_filename=pcap_filename,
+            max_packets=args.max_packets,
+            chunk_size=args.chunk_size,
+            model_name=args.model,
+            chunk_prompt_template_path=args.chunk_prompt_template
+        )
+        full_summary = f"{summary}\n\n--- ディープパケットインスペクション (DPI) & ペイロード詳細解析 ---\n{deep_summary}"
+    else:
+        full_summary = summary
+
+    # 3. 統合クイズ生成 (Reduce Phase)
     quiz_data, prompt_text = generate_quiz_with_ollama(
-        summary,
+        full_summary,
         pcap_filename=pcap_filename,
         num_questions=args.num_questions,
         model_name=args.model,
@@ -229,10 +291,10 @@ def main():
         generate_html = False
         generate_aiken = True
 
-    # 1. パケットの summary_text
+    # 1. パケットの summary_text (全体サマリ + 詳細解析レポート)
     summary_path = output_dir / "summary.txt"
     with open(summary_path, "w", encoding="utf-8") as f:
-        f.write(summary)
+        f.write(full_summary)
 
     # 2. モデルに与えたプロンプト
     prompt_path = output_dir / "prompt.txt"
