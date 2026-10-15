@@ -23,5 +23,27 @@
 - 4つの選択肢 (A, B, C, D) のうち、正解 (answer) は 'A', 'B', 'C', 'D' のいずれか1つの文字のみを指定してください。
 - 解説 (explanation) は根拠を添えて簡潔（2〜3文程度）に記載してください。
 
+【出力フォーマットの日本語例（必ずこの形式の自然な日本語で出力すること）】
+{{
+  "id": 1,
+  "question": "フレーム5のTCPペイロードに含まれる平文文字列として正しいものはどれか。",
+  "options": {{
+    "A": "USER admin",
+    "B": "PASS secret123",
+    "C": "GET /index.html",
+    "D": "HELO mail.example.com"
+  }},
+  "answer": "B",
+  "explanation": "フレーム5のTCPデータ領域のASCIIダンプに 'PASS secret123' という平文パスワードの送信が直接確認できます。"
+}}
+
 【PCAP解析データ（全体統計サマリ & パケット詳細・ペイロード解析結果）】
 {summary_text}
+
+============================================================
+【※最重要制約：出力言語の厳守】
+- 上記のPCAP解析データは英語で記述されていますが、生成するクイズのタイトル（title）、説明（description）、問題文（question）、選択肢（options A-D）、および解説（explanation）は【すべて必ず日本語】で出力してください。
+- 英語での問題文・選択肢・解説の出力は厳格に禁止します（Do NOT answer in English. All questions, options, and explanations must be strictly written in Japanese.）。
+- ただし、IPアドレス、ポート番号、ドメイン名、プロトコル名、パケット内の生文字列・コマンド名などの客観的な固有名詞・値はそのまま引用してください。
+- questions 配列には、指定された問題数（{num_questions} 問）のクイズを含む完全なJSONを出力してください。
+============================================================
