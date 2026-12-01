@@ -249,6 +249,7 @@ Python パッケージ（CLI ツール）化に対応し、`pip install .` や `
    - 統計フェーズ（プロトコル統計 / Endpoints・Conversations）と各パケットチャンクの双方から `summary` と `questions` を共通 JSON Schema で取得。
    - マクロ統計サマリーを全パケットチャンクへ共通コンテキストとして渡し、チャンク境界を越えた文脈補完を実現。
    - `--max-packets` を廃止し、LLM 呼び出し回数の上限ガードとして `--max-chunks`（デフォルト: 20、0 で無制限）を導入。
+   - LLM を呼び出さず抽出パケット数と総チャンク数のみを計算する `--count-only`（別名 `--dry-run`）モードを追加。
    - `-n`（`--num-questions`）は任意の上限指定（未指定時は自動収集）へ変更し、超過時は `templates/select_quiz_prompt.txt` による重複排除・バランス選抜を実施。
 3. **分割エクスポート & 目次ページ対応 (`cli.py`, `templates/quiz_template.html`, `templates/index_template.html`)**
    - `--questions-per-file`（デフォルト: 10、0 で単一ファイル）に基づき、`*_part01.html` / `*_part01_aiken.txt` 等へ自動分割出力。

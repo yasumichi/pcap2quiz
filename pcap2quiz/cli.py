@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from pcap2quiz.deep_packet import run_deep_packet_pipeline
+from pcap2quiz.deep_packet import count_packets_and_chunks, run_deep_packet_pipeline
 from pcap2quiz.llm import (
     call_ollama_json,
     get_selection_json_schema,
@@ -250,6 +250,10 @@ def main():
         help="詳細統計を取得するプロトコル最小占有率[%%] (デフォルト: 1.0)"
     )
     parser.add_argument("--no-deep", action="store_true", help="パケットチャンク解析を行わず統計フェーズのみからクイズを生成")
+    parser.add_argument(
+        "--count-only", "--dry-run", action="store_true", dest="count_only",
+        help="LLMを呼び出さず、抽出パケット数と総チャンク数の計算のみを実行"
+    )
     parser.add_argument("--protocol-prompt", help="プロトコル統計用プロンプトテンプレートパス")
     parser.add_argument("--flow-prompt", help="Endpoints/Conversations用プロンプトテンプレートパス")
     parser.add_argument("--chunk-prompt", help="パケットチャンク用プロンプトテンプレートパス")
@@ -263,6 +267,32 @@ def main():
 
     pcap_filename = pcap_path.name
     pcap_stem = pcap_path.stem
+
+    if args.count_only:
+        packets, all_chunks = count_packets_and_chunks(pcap_path, chunk_size=args.chunk_size)
+        if not packets:
+            print("[!] 解析可能なパケットデータが存在しませんでした。")
+            sys.exit(1)
+
+        total_packets = len(packets)
+        total_chunks = len(all_chunks)
+        processed_chunks = min(total_chunks, args.max_chunks) if args.max_chunks > 0 else total_chunks
+
+        print("\n=== パケット・チャンク集計結果 ===")
+        print(f"対象ファイル      : {pcap_filename}")
+        print(f"抽出パケット数    : {total_packets}")
+        print(f"チャンク設定      : 1チャンク最大 {args.chunk_size} パケット")
+        print(f"総チャンク数      : {total_chunks}")
+        if args.max_chunks > 0:
+            print(f"解析予定チャンク数: {processed_chunks} (--max-chunks {args.max_chunks})")
+            if total_chunks > args.max_chunks:
+                print(
+                    f"[!] 注意: 総チャンク数 ({total_chunks}) が上限 ({args.max_chunks}) を超えています。"
+                    "全チャンクを解析するには --max-chunks 0 またはより大きな値を指定してください。"
+                )
+        else:
+            print(f"解析予定チャンク数: {processed_chunks} (無制限)")
+        return
 
     output_dir = Path(args.output) if args.output else Path(pcap_stem)
     output_dir.mkdir(parents=True, exist_ok=True)

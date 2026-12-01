@@ -99,6 +99,7 @@ pcap2quiz <pcap_file> [options]
 | `--stats-top-n` | | `30` | Endpoints / Conversations 等の各テーブル上位出力件数 |
 | `--protocol-threshold` | | `1.0` | 詳細統計を取得するプロトコル最小占有率 `[%]` |
 | `--no-deep` | | `False` | パケットチャンク解析を行わず統計フェーズのみでクイズ生成 |
+| `--count-only` (`--dry-run`) | | `False` | LLMを呼び出さず、抽出パケット数と総チャンク数の計算のみを実行 |
 | `--protocol-prompt` | | デフォルト参照 | プロトコル統計用プロンプトテンプレートパス |
 | `--flow-prompt` | | デフォルト参照 | Endpoints / Conversations 用プロンプトテンプレートパス |
 | `--chunk-prompt` | | デフォルト参照 | パケットチャンク用プロンプトテンプレートパス |

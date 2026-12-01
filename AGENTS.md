@@ -195,6 +195,7 @@ Options:
   --stats-top-n INT             Endpoints/Conversations 等の各テーブル上位出力件数 (デフォルト: 30)
   --protocol-threshold FLOAT    詳細統計を取得するプロトコル最小占有率[%] (デフォルト: 1.0)
   --no-deep                     パケットチャンク解析を行わず統計フェーズのみからクイズを生成
+  --count-only, --dry-run       LLMを呼び出さず、抽出パケット数と総チャンク数の計算のみを実行
   --protocol-prompt PATH        プロトコル統計用プロンプトテンプレートパス
   --flow-prompt PATH            Endpoints/Conversations用プロンプトテンプレートパス
   --chunk-prompt PATH           パケットチャンク用プロンプトテンプレートパス

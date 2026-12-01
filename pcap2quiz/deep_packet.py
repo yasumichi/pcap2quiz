@@ -133,6 +133,22 @@ def generate_chunk_quiz_with_ollama(
     }
 
 
+def count_packets_and_chunks(
+    pcap_path: str | Path,
+    chunk_size: int = 15,
+    max_chars_per_chunk: int = 30000,
+) -> tuple[list[str], list[list[str]]]:
+    """
+    tshark -n -V -x で全パケットを抽出し、指定条件でチャンク分割した結果を返す
+    """
+    print(f"[*] tshark による全パケット詳細・生ペイロード抽出中: {pcap_path}")
+    packets = extract_deep_packets(pcap_path)
+    if not packets:
+        return [], []
+    all_chunks = chunk_packets(packets, chunk_size=chunk_size, max_chars_per_chunk=max_chars_per_chunk)
+    return packets, all_chunks
+
+
 def run_deep_packet_pipeline(
     pcap_path: str | Path,
     pcap_filename: str,
@@ -145,8 +161,7 @@ def run_deep_packet_pipeline(
     """
     全パケット詳細抽出・チャンク分割（--max-chunks ガード付き）・チャンク別クイズ生成を実行
     """
-    print(f"[*] tshark による全パケット詳細・生ペイロード抽出中: {pcap_path}")
-    packets = extract_deep_packets(pcap_path)
+    packets, all_chunks = count_packets_and_chunks(pcap_path, chunk_size=chunk_size)
     if not packets:
         print("[!] パケットデータを抽出できませんでした。")
         return {
@@ -156,7 +171,6 @@ def run_deep_packet_pipeline(
             "chunk_results": [],
         }
 
-    all_chunks = chunk_packets(packets, chunk_size=chunk_size)
     total_detected = len(all_chunks)
     print(f"[*] 抽出パケット数: {len(packets)} -> {total_detected} チャンク (1チャンク最大 {chunk_size} パケット)")
 
