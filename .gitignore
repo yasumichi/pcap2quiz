@@ -68,5 +68,6 @@ venv.bak/
 
 # Output directories created by pcap2quiz execution
 *.html
+!pcap2quiz/templates/*.html
 *_aiken.txt
 EOF

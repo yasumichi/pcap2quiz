@@ -235,3 +235,24 @@ Python パッケージ（CLI ツール）化に対応し、`pip install .` や `
 
 
 
+
+## [2026-12-01] - v3.0.0
+### 変更・改善概要
+`pyshark` 依存を廃止して `tshark` による 2 パス適応型統計抽出 (`stats.py`) へ完全移行し、マクロ統計（プロトコル階層 / Endpoints・Conversations）とミクロ解析（全パケットのチャンク分割 DPI）の各段階から分散して「クイズ候補＋サマリー」を生成・収集するアーキテクチャへ刷新。`--max-packets` を廃止し、`--max-chunks` 安全弁と `--questions-per-file`（デフォルト: 10）による分割出力を導入。
+
+### 追加・変更点
+1. **適応型 `tshark` 統計抽出モジュール (`stats.py`) の新設**
+   - Pass 1 (`-z io,phs`) で全体プロトコル階層・占有率を把握し、Pass 2 で出現レイヤーの `endpoints` / `conv`（フィルタ付き含む）および顕著なアプリケーションプロトコル統計（`dns_qr,tree`, `http,tree`, `http_req,tree`, `smb2,srt`, `credentials` 等）を動的抽出。
+   - 空テーブルの自動除外、通信量降順ソート、上位 `--stats-top-n` 件トリミングおよび空白圧縮によるトークン最適化を実装。
+   - `pyshark` 依存、`parsers/` ディレクトリ、および `cli.py` の `asyncio` 互換パッチを廃止。
+2. **分散クイズ生成・収集パイプラインの実装 (`llm.py`, `deep_packet.py`, `cli.py`)**
+   - 統計フェーズ（プロトコル統計 / Endpoints・Conversations）と各パケットチャンクの双方から `summary` と `questions` を共通 JSON Schema で取得。
+   - マクロ統計サマリーを全パケットチャンクへ共通コンテキストとして渡し、チャンク境界を越えた文脈補完を実現。
+   - `--max-packets` を廃止し、LLM 呼び出し回数の上限ガードとして `--max-chunks`（デフォルト: 20、0 で無制限）を導入。
+   - `-n`（`--num-questions`）は任意の上限指定（未指定時は自動収集）へ変更し、超過時は `templates/select_quiz_prompt.txt` による重複排除・バランス選抜を実施。
+3. **分割エクスポート & 目次ページ対応 (`cli.py`, `templates/quiz_template.html`, `templates/index_template.html`)**
+   - `--questions-per-file`（デフォルト: 10、0 で単一ファイル）に基づき、`*_part01.html` / `*_part01_aiken.txt` 等へ自動分割出力。
+   - 複数パート生成時は目次ページ `index.html` を生成し、HTML 問題カードには出題元バッジ (`source`) と HTML エスケープ処理を追加。
+4. **プロンプトテンプレートとドキュメントの刷新**
+   - `templates/protocol_stats_prompt.txt`, `templates/flow_stats_prompt.txt`, `templates/chunk_quiz_prompt.txt`, `templates/select_quiz_prompt.txt` を新設（旧 `quiz_prompt.txt`, `chunk_analysis_prompt.txt` は廃止）。
+   - `AGENTS.md`, `README.md`, `pyproject.toml` を v3.0.0 仕様へ同期更新。

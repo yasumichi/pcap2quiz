@@ -1,0 +1,13 @@
+あなたはSOC（Security Operations Center）演習教材の編集者です。
+解析対象のPCAPファイル名: {pcap_filename}
+
+以下は PCAP の統計解析および各パケットチャンクから収集された {candidate_count} 問のクイズ候補（JSON配列、0始まりの `index` 付き）です。
+この中から、重複・類似問題を除外し、**マクロ視点（全体統計）とミクロ視点（パケットヘッダ・ペイロード解析）のバランスが良い上位 {num_questions} 問** を選抜してください。
+
+【選抜基準】
+1. 同じ内容・同じパケットの同じ事実を問う重複問題が複数ある場合は、最も解説が明確で実践的な1問のみを残す。
+2. 統計（Protocol Statistics / Endpoints & Conversations）からの出題と、個別パケット（Frame）のペイロード・ヘッダ詳細からの出題をバランスよく含める。
+3. 必ず `{num_questions}` 個（候補総数が `{num_questions}` 未満の場合は全件）の `index` を重複なく `selected_indices` 配列に格納する。
+
+【クイズ候補一覧】
+{candidates_json}

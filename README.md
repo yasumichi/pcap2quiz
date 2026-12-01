@@ -1,48 +1,45 @@
 # pcap2quiz
 
-`pcap2quiz` は、PCAPファイルからネットワークトラフィック情報を自動解析・要約し、LLM（Ollama経由の Gemma 等）を活用してSOC（Security Operations Center）アナリスト向けの選択式演習クイズを自動生成するツールです。
+`pcap2quiz` は、`tshark` による適応型トラフィック統計およびディープパケットインスペクション（DPI）を行い、LLM（Ollama経由の Gemma 等）を活用して SOC（Security Operations Center）アナリスト向けの選択式演習クイズを自動生成するツールです。
 
-出力フォーマットとして、ブラウザで即座に動作する**インタラクティブなHTML**およびMoodle等のLMSでインポート可能な**Aiken形式テキスト**に対応しています。
+出力フォーマットとして、ブラウザで即座に動作する**インタラクティブなHTML**（問題数に応じた自動分割・目次ページ対応）および Moodle 等の LMS でインポート可能な**Aiken形式テキスト**に対応しています。
 
 ---
 
 ## 主な特徴
 
-- 🔍 **多角的なPCAPトラフィック解析 & ディープパケットインスペクション (DPI)**
-  - PyShark によるマクロ統計（Top Talkers、DNSクエリ、HTTPリクエスト、TLS SNI、SMBコマンド等）を抽出。
-  - `tshark -V -x` による全レイヤーヘッダ詳細および Hex/ASCII 生ペイロードダンプの抽出。
-  - 大量データに対応するため、パケットを複数チャンクに自動分割してLLMとやり取りする 2段階処理（Map-Reduce）を採用。
-- 🤖 **Structured Output (JSON) による高信頼なクイズ生成**
-  - Ollama の JSON Schema 構造化出力を活用し、コードブロックの混入やレイアウト崩れのない安定したクイズデータを生成。
+- 🔍 **適応型 `tshark` 統計解析 (2-Pass Statistics) & DPI**
+  - **Pass 1 (`-z io,phs`)**: PCAP 全体のプロトコル階層統計を抽出し、出現レイヤーおよび顕著なアプリケーションプロトコルを自動特定。
+  - **Pass 2 (動的統計)**: Endpoints / Conversations（フィルタ付き含む）および顕著なアプリプロトコル固有統計（`dns_qr,tree`, `http,tree`, `http_req,tree`, `smb2,srt`, `credentials` 等）を動的に抽出。
+  - **チャンク別 DPI (`tshark -V -x`)**: 全パケット詳細と Hex/ASCII 生ペイロードをチャンク分割し、マクロ統計サマリーを共通コンテキストとして各チャンクからクイズ候補とサマリーを生成。
+- 🤖 **Structured Output (JSON) による高信頼な分散クイズ生成・収集**
+  - Ollama の JSON Schema 構造化出力を活用し、統計フェーズおよび各パケットチャンクから客観的事実に基づく問題候補を収集。
+  - `--max-chunks` による処理上限ガード、`--questions-per-file`（デフォルト: 10）によるパート分割出力に対応。
 - 🛡️ **客観的解析と誤検知（False Positive）対策プロンプト**
   - 攻撃の決めつけを防止し、正常なトラフィックの場合は「正常判定の根拠」や「プロトコル理解」を問う実践的な問題を作成。
   - ペイロード内の文字列、コマンド、データ、ヘッダフラグ等の具体的な客観的事実に基づいた深い解析問題を生成。
-- 🎨 **SOC風インタラクティブHTML**
-  - Tailwind CSS を埋め込んだダークモードデザイン。
-  - 選択肢クリック時の即時正誤判定、解説表示、スコア集計、再挑戦機能を備えたシングルファイルHTMLを出力。
+- 🎨 **SOC風インタラクティブHTML（分割・目次ページ対応）**
+  - Tailwind CSS を埋め込んだダークモードデザイン。各問題に出題元（`Protocol Statistics`, `Endpoints / Conversations`, `Frame 1 - 15` 等）のバッジを表示。
+  - 選択肢クリック時の即時正誤判定、解説表示、スコア集計、再挑戦機能を搭載。
+  - 問題数が `--questions-per-file` を超えた場合は自動でパート分割し、目次ページ `index.html` を生成。
 - 📝 **Moodle (Aiken形式) 対応**
-  - Moodle などの小テスト機能へ直接インポート可能なテキストフォーマットにも対応。
+  - Moodle などの小テスト機能へ直接インポート可能なテキストフォーマットにも対応（分割時はパート別に出力）。
 
 ---
 
 ## 動作要件
 
 - Python 3.10 以上
-- [Wireshark / tshark](https://www.wireshark.org/) （PyShark および詳細パケット・ペイロード解析に必要）
+- [Wireshark / tshark](https://www.wireshark.org/) （統計抽出および詳細パケット・ペイロード解析に必要）
 - [Ollama](https://ollama.com/) （Local LLM サーバー）
   - 使用モデル例: `gemma:4`, `gemma2` など
 
 ### 必須 Python パッケージ
-- `pyshark`
 - `ollama`
 
 ---
 
 ## インストール
-
-### CLI ツールとしてインストール
-
-本ツールは `pip` を使用して環境に直接インストールし、コマンドラインツール（`pcap2quiz`）として利用できます。
 
 ```bash
 # リポジトリ直下に移動
@@ -63,20 +60,23 @@ pip install -e .
 
 ### 基本的な実行例
 
-インストール後は、任意の場所から `pcap2quiz` コマンドで実行できます：
-
 ```bash
 pcap2quiz sample.pcap
 ```
+
 実行すると、デフォルトで `sample/` ディレクトリ（PCAPファイル名から拡張子を除いた名前）が自動作成され、以下のファイルが出力されます：
 
-- `sample/sample.html` (インタラクティブHTMLクイズ)
-- `sample/sample_aiken.txt` (Moodle用Aiken形式テキスト)
-- `sample/summary.txt` (パケット解析要約 & チャンク別詳細解析レポート)
-- `sample/prompt.txt` (LLM送信プロンプト)
-- `sample/response.json` (LLM応答の生JSON)
-
-`sample/sample.html` をブラウザで開くことで、即座にクイズを実行できます。
+- 問題数が `--questions-per-file`（デフォルト: 10）以下の場合：
+  - `sample/sample.html` (インタラクティブHTMLクイズ)
+  - `sample/sample_aiken.txt` (Moodle用Aiken形式テキスト)
+- 問題数が `--questions-per-file` を超える場合：
+  - `sample/index.html` (パート一覧目次ページ)
+  - `sample/sample_part01.html`, `sample/sample_part02.html`, ...
+  - `sample/sample_part01_aiken.txt`, `sample/sample_part02_aiken.txt`, ...
+- トレーサビリティ用ファイル：
+  - `sample/summary.txt` (tshark 統計情報 & 各フェーズの生成サマリー)
+  - `sample/prompts/` (各フェーズで LLM に送信したプロンプト群)
+  - `sample/response.json` (収集・統合された全クイズ JSON)
 
 ---
 
@@ -89,49 +89,38 @@ pcap2quiz <pcap_file> [options]
 | オプション | 短縮 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `--model` | `-m` | `gemma:4` | 使用する Ollama モデル名 |
-| `--num-questions` | `-n` | `10` | 生成する問題数 |
+| `--num-questions` | `-n` | `None` (自動) | 生成問題数の上限目安（未指定時は全候補を収集） |
 | `--output` | `-o` | PCAPベース名 | 出力ディレクトリパス |
 | `--html-only` | | `False` | HTML形式のクイズのみ出力 |
 | `--aiken-only` | | `False` | Aiken形式のクイズのみ出力 |
-| `--max-packets` | | `500` | 解析する最大パケット数 |
 | `--chunk-size` | | `15` | 1チャンクあたりのパケット数 |
-| `--no-deep` | | `False` | ディープ解析（ペイロード・全項目抽出）を行わず表層サマリのみでクイズ生成 |
-| `--prompt-template` | | デフォルト参照 | クイズ生成プロンプトテンプレートファイルパス |
-| `--chunk-prompt-template` | | デフォルト参照 | チャンク解析プロンプトテンプレートファイルパス |
+| `--max-chunks` | | `20` | 詳細解析する最大チャンク数（`0` で無制限） |
+| `--questions-per-file` | | `10` | 1ファイルあたりの最大問題数（`0` で分割なし） |
+| `--stats-top-n` | | `30` | Endpoints / Conversations 等の各テーブル上位出力件数 |
+| `--protocol-threshold` | | `1.0` | 詳細統計を取得するプロトコル最小占有率 `[%]` |
+| `--no-deep` | | `False` | パケットチャンク解析を行わず統計フェーズのみでクイズ生成 |
+| `--protocol-prompt` | | デフォルト参照 | プロトコル統計用プロンプトテンプレートパス |
+| `--flow-prompt` | | デフォルト参照 | Endpoints / Conversations 用プロンプトテンプレートパス |
+| `--chunk-prompt` | | デフォルト参照 | パケットチャンク用プロンプトテンプレートパス |
 
 ---
 
 ### 使用例
 
-#### 1. 使用モデルと問題数、出力ディレクトリを指定して生成
+#### 1. パケット量に応じて全チャンクからクイズを生成（10問ごとに自動分割）
 ```bash
-pcap2quiz capture.pcap -m gemma:4 -n 5 -o my_quiz_dir
+pcap2quiz capture.pcap -m gemma:4 --max-chunks 0
 ```
 
-#### 2. HTML 形式のみ出力
+#### 2. 問題数上限を 12 問に絞り、1ファイルにまとめて出力
 ```bash
-pcap2quiz capture.pcap --html-only
+pcap2quiz capture.pcap -n 12 --questions-per-file 0
 ```
 
-#### 3. Moodle 用の Aiken 形式テキストのみ出力
+#### 3. 統計情報のみから素早く出題（DPI チャンク解析をスキップ）
 ```bash
-pcap2quiz capture.pcap --aiken-only
+pcap2quiz capture.pcap --no-deep
 ```
-
-#### 4. 解析パケット上限数を増やして精査
-```bash
-pcap2quiz capture.pcap --max-packets 1000 -n 15
-```
-
----
-
-## 生成されるクイズの例 (HTML)
-
-- **デザイン:** SOC端末をイメージしたダークモードUI
-- **機能:**
-  - 選択肢をクリックすると、正解 (`✓ 正解`) / 不正解 (`✗ 不正解`) を即座に判定
-  - 詳細な解説文を自動アコーディオン表示
-  - 全問解答後に最終スコアを表示し、「再挑戦」ボタンで即座にリセット可能
 
 ---
 

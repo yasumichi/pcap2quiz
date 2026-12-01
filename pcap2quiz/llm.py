@@ -1,0 +1,167 @@
+import json
+import sys
+from pathlib import Path
+import ollama
+
+
+def get_stage_quiz_json_schema() -> dict:
+    """
+    各解析フェーズ（統計 / Endpoints・Conversations / パケットチャンク）で共通使用する
+    中間出力用 JSON Schema（summary + questions）を返す
+    """
+    return {
+        "type": "object",
+        "properties": {
+            "summary": {"type": "string"},
+            "questions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "question": {"type": "string"},
+                        "options": {
+                            "type": "object",
+                            "properties": {
+                                "A": {"type": "string"},
+                                "B": {"type": "string"},
+                                "C": {"type": "string"},
+                                "D": {"type": "string"},
+                            },
+                            "required": ["A", "B", "C", "D"],
+                        },
+                        "answer": {"type": "string", "enum": ["A", "B", "C", "D"]},
+                        "explanation": {"type": "string"},
+                    },
+                    "required": ["question", "options", "answer", "explanation"],
+                },
+            },
+        },
+        "required": ["summary", "questions"],
+    }
+
+
+def get_selection_json_schema() -> dict:
+    """
+    問題数上限 (-n) 指定時の最終選抜ステップ用 JSON Schema を返す
+    """
+    return {
+        "type": "object",
+        "properties": {
+            "selected_indices": {
+                "type": "array",
+                "items": {"type": "integer"},
+            }
+        },
+        "required": ["selected_indices"],
+    }
+
+
+def repair_truncated_quiz_json(content: str) -> dict | None:
+    """
+    LLMのコンテキスト上限等で末尾が途切れた不完全なJSON文字列から、
+    完全に生成完了している問題オブジェクトを救出・修復する
+    """
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        pass
+
+    last_brace = content.rfind("}")
+    while last_brace != -1:
+        candidate = content[: last_brace + 1].strip()
+        for suffix in ("]}", "}"):
+            try:
+                data = json.loads(candidate + suffix)
+                if isinstance(data, dict) and isinstance(data.get("questions"), list):
+                    return data
+            except json.JSONDecodeError:
+                pass
+        last_brace = content.rfind("}", 0, last_brace)
+    return None
+
+
+def load_and_format_prompt(template_path: str | Path, **kwargs) -> str:
+    """
+    外部プロンプトテンプレートを読み込み、変数を展開して返す
+    """
+    path = Path(template_path)
+    if not path.exists():
+        print(f"[!] プロンプトテンプレートファイルが見つかりません: {path}")
+        sys.exit(1)
+
+    with open(path, "r", encoding="utf-8") as f:
+        template_text = f.read()
+
+    try:
+        return template_text.format(**kwargs)
+    except KeyError as e:
+        print(f"[!] プロンプトテンプレートのフォーマットエラー (未知の変数キー {e}): {path}")
+        sys.exit(1)
+
+
+def call_ollama_json(
+    prompt: str,
+    schema: dict,
+    model_name: str = "gemma:4",
+    temperature: float = 0.25,
+    num_predict: int = 4096,
+    num_ctx: int = 16384,
+) -> dict:
+    """
+    Ollama API を呼び出して JSON Schema に準拠した辞書データを取得する
+    """
+    response = ollama.chat(
+        model=model_name,
+        messages=[{"role": "user", "content": prompt}],
+        format=schema,
+        options={
+            "temperature": temperature,
+            "num_predict": num_predict,
+            "num_ctx": num_ctx,
+        },
+    )
+    content = response["message"]["content"]
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError as e:
+        repaired = repair_truncated_quiz_json(content)
+        if repaired is not None:
+            count = len(repaired.get("questions", []))
+            print(f"[+] 途切れたJSON応答から {count} 問を救出・復元しました。")
+            return repaired
+        print(f"[!] 警告: Ollama からの応答をJSONとしてパースできませんでした ({e})。このステップの結果をスキップします。")
+        return {"summary": "", "questions": []}
+
+
+def normalize_questions(raw_questions: list, source_label: str) -> list[dict]:
+    """
+    LLM 出力の問題配列を検証・正規化し、出題元メタデータ (source) を付与する
+    """
+    normalized = []
+    if not isinstance(raw_questions, list):
+        return normalized
+
+    for q in raw_questions:
+        if not isinstance(q, dict):
+            continue
+        question_text = str(q.get("question", "")).strip()
+        options = q.get("options")
+        answer = str(q.get("answer", "")).strip().upper()
+        explanation = str(q.get("explanation", "")).strip()
+
+        if not question_text or not isinstance(options, dict):
+            continue
+        if not all(k in options and str(options[k]).strip() for k in ("A", "B", "C", "D")):
+            continue
+        if answer not in ("A", "B", "C", "D"):
+            continue
+
+        normalized.append({
+            "source": source_label,
+            "question": question_text,
+            "options": {k: str(options[k]).strip() for k in ("A", "B", "C", "D")},
+            "answer": answer,
+            "explanation": explanation,
+        })
+
+    return normalized

@@ -32,9 +32,12 @@
     <div class="max-w-4xl mx-auto space-y-6">
         <!-- Header -->
         <header class="bg-soc-card border border-soc-border rounded-xl p-6 shadow-xl">
-            <div class="flex items-center space-x-3 mb-2">
-                <span class="px-3 py-1 bg-sky-500/20 text-sky-400 text-xs font-semibold rounded-full border border-sky-500/30">SOC Training</span>
-                <span class="text-xs text-slate-400">PCAP Analysis Quiz</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center space-x-3">
+                    <span class="px-3 py-1 bg-sky-500/20 text-sky-400 text-xs font-semibold rounded-full border border-sky-500/30">SOC Training</span>
+                    <span class="text-xs text-slate-400">PCAP Analysis Quiz</span>
+                </div>
+                {index_link_html}
             </div>
             <h1 class="text-2xl md:text-3xl font-bold text-slate-100">{title}</h1>
             <p class="text-slate-400 text-sm mt-2">{description}</p>
@@ -55,6 +58,16 @@
         const quizData = {questions_json};
         const userAnswers = {};
 
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function renderQuestions() {
             const container = document.getElementById('quiz-container');
             container.innerHTML = '';
@@ -65,31 +78,36 @@
                 card.className = 'bg-soc-card border border-soc-border rounded-xl p-6 shadow-lg space-y-4';
                 card.id = `question-${q.id}`;
 
+                const sourceBadge = q.source
+                    ? `<span class="shrink-0 ml-3 px-2.5 py-0.5 text-xs font-medium rounded-md bg-slate-800 text-slate-300 border border-slate-600">${escapeHtml(q.source)}</span>`
+                    : '';
+
                 let optionsHtml = '';
-                for (const [key, val] of Object.entries(q.options)) {
+                for (const [key, val] of Object.entries(q.options || {})) {
                     optionsHtml += `
-                        <button onclick="selectOption(${q.id}, '${key}')" 
-                                id="opt-${q.id}-${key}"
+                        <button onclick="selectOption(${q.id}, '${escapeHtml(key)}')"
+                                id="opt-${q.id}-${escapeHtml(key)}"
                                 class="option-btn w-full text-left p-4 rounded-lg border border-slate-700 bg-slate-800/50 hover:bg-slate-700/50 hover:border-slate-500 transition flex items-start space-x-3">
-                            <span class="font-bold text-sky-400 px-2.5 py-0.5 bg-sky-950/60 rounded border border-sky-800/50">${key}</span>
-                            <span class="text-slate-200">${val}</span>
+                            <span class="font-bold text-sky-400 px-2.5 py-0.5 bg-sky-950/60 rounded border border-sky-800/50">${escapeHtml(key)}</span>
+                            <span class="text-slate-200 break-all">${escapeHtml(val)}</span>
                         </button>
                     `;
                 }
 
                 card.innerHTML = `
-                    <div class="flex justify-between items-start">
+                    <div class="flex justify-between items-start gap-2">
                         <h3 class="text-lg font-semibold text-slate-100 flex items-start">
                             <span class="text-sky-400 font-bold mr-2">Q${qNum}.</span>
-                            <span>${q.question}</span>
+                            <span>${escapeHtml(q.question)}</span>
                         </h3>
+                        ${sourceBadge}
                     </div>
                     <div class="space-y-2 mt-4">
                         ${optionsHtml}
                     </div>
                     <div id="exp-${q.id}" class="hidden mt-4 p-4 rounded-lg bg-slate-900/80 border border-slate-700 text-sm space-y-2">
                         <div id="result-tag-${q.id}" class="font-bold"></div>
-                        <div class="text-slate-300"><span class="font-semibold text-slate-400">解説: </span>${q.explanation}</div>
+                        <div class="text-slate-300"><span class="font-semibold text-slate-400">解説: </span>${escapeHtml(q.explanation)}</div>
                     </div>
                 `;
                 container.appendChild(card);
@@ -102,7 +120,6 @@
 
             userAnswers[qId] = selectedKey;
 
-            // ボタンの状態を更新
             ['A', 'B', 'C', 'D'].forEach(key => {
                 const btn = document.getElementById(`opt-${qId}-${key}`);
                 if (!btn) return;
@@ -118,7 +135,6 @@
                 }
             });
 
-            // 解説を表示
             const expDiv = document.getElementById(`exp-${qId}`);
             const tagDiv = document.getElementById(`result-tag-${qId}`);
             expDiv.classList.remove('hidden');
