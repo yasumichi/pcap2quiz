@@ -91,6 +91,7 @@ pcap2quiz <pcap_file> [options]
 | `--model` | `-m` | `gemma:4` | 使用する Ollama モデル名 |
 | `--num-questions` | `-n` | `None` (自動) | 生成問題数の上限目安（未指定時は全候補を収集） |
 | `--output` | `-o` | PCAPベース名 | 出力ディレクトリパス |
+| `--locale` | `-l` | 環境変数に従う | UI・メッセージ・プロンプトのロケール（例: `C`, `ja`） |
 | `--html-only` | | `False` | HTML形式のクイズのみ出力 |
 | `--aiken-only` | | `False` | Aiken形式のクイズのみ出力 |
 | `--chunk-size` | | `15` | 1チャンクあたりのパケット数 |

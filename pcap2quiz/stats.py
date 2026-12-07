@@ -4,6 +4,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from pcap2quiz.i18n import _
+
 
 # トランスポート/下位レイヤーとして常に構造扱いし、「目立つアプリプロトコル」判定から除外するプロトコル名
 BASE_LAYERS = {
@@ -56,10 +58,10 @@ def run_tshark(args: list[str]) -> str:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
         return result.stdout
     except FileNotFoundError:
-        print("[!] tshark コマンドが見つかりません。Wireshark/tshark がインストールされているか確認してください。")
+        print(_("[!] tshark command not found. Please ensure Wireshark/tshark is installed."))
         sys.exit(1)
     except subprocess.CalledProcessError as e:
-        print(f"[!] tshark の実行に失敗しました ({' '.join(cmd)}): {e.stderr}")
+        print(_("[!] Failed to execute tshark ({cmd}): {stderr}").format(cmd=" ".join(cmd), stderr=e.stderr))
         sys.exit(1)
 
 
@@ -203,7 +205,11 @@ def _trim_tree_blocks(raw_output: str, max_lines_per_block: int = MAX_TREE_LINES
 
         if len(lines) > max_lines_per_block:
             kept = lines[:max_lines_per_block]
-            kept.append(f"... (全 {len(lines)} 行中 上位 {max_lines_per_block} 行を表示)")
+            kept.append(
+                _("... (showing top {max_lines} of {total_lines} lines)").format(
+                    max_lines=max_lines_per_block, total_lines=len(lines)
+                )
+            )
         else:
             kept = lines
 
@@ -324,7 +330,11 @@ def _format_endpoints_conv_tables(raw_output: str, top_n: int = 30) -> str:
         total_rows = len(data_lines)
         if top_n > 0 and total_rows > top_n:
             shown_rows = data_lines[:top_n]
-            shown_rows.append(f"... (全 {total_rows} 件中 通信量上位 {top_n} 件を表示)")
+            shown_rows.append(
+                _("... (showing top {top_n} of {total_rows} entries by traffic volume)").format(
+                    top_n=top_n, total_rows=total_rows
+                )
+            )
         else:
             shown_rows = data_lines
 
@@ -395,11 +405,11 @@ def extract_tshark_statistics(
     2パス方式で PCAP 全体の tshark 統計を抽出し、
     プロトコル統計テキストと Endpoints/Conversations 統計テキストを返す
     """
-    print(f"[*] [Pass 1] tshark プロトコル階層統計 (io,phs) を抽出中: {pcap_path}")
+    print(_("[*] [Pass 1] Extracting tshark protocol hierarchy statistics (io,phs): {path}").format(path=pcap_path))
     phs_text, parsed_phs = extract_protocol_hierarchy(pcap_path)
 
     if parsed_phs["total_frames"] == 0:
-        print("[!] 解析可能なパケットデータが存在しませんでした。")
+        print(_("[!] No analyzable packet data found."))
         sys.exit(1)
 
     prominent_protocols, present_layers = _detect_prominent_protocols(
@@ -407,8 +417,12 @@ def extract_tshark_statistics(
     )
 
     prominent_summary_lines = [
-        f"総フレーム数: {parsed_phs['total_frames']} / 総バイト数: {parsed_phs['total_bytes']} bytes",
-        f"検出されたベースレイヤー: {', '.join(present_layers) if present_layers else 'なし'}",
+        _("Total frames: {frames} / Total bytes: {bytes} bytes").format(
+            frames=parsed_phs["total_frames"], bytes=parsed_phs["total_bytes"]
+        ),
+        _("Detected base layers: {layers}").format(
+            layers=", ".join(present_layers) if present_layers else _("none")
+        ),
     ]
     if prominent_protocols:
         items = [
@@ -416,16 +430,21 @@ def extract_tshark_statistics(
             for p in prominent_protocols
         ]
         prominent_summary_lines.append(
-            f"顕著なプロトコル (占有率 >= {protocol_threshold:.1f}%): " + ", ".join(items)
+            _("Prominent protocols (ratio >= {threshold:.1f}%): {items}").format(
+                threshold=protocol_threshold, items=", ".join(items)
+            )
         )
     else:
         prominent_summary_lines.append(
-            f"顕著なアプリケーションプロトコル (占有率 >= {protocol_threshold:.1f}%): なし"
+            _("Prominent application protocols (ratio >= {threshold:.1f}%): none").format(
+                threshold=protocol_threshold
+            )
         )
 
     print(
-        f"[*] [Pass 2] 動的統計抽出を実行中 (レイヤー: {', '.join(present_layers)} / "
-        f"注目プロトコル: {len(prominent_protocols)} 件)"
+        _("[*] [Pass 2] Extracting dynamic statistics (layers: {layers} / prominent protocols: {count})").format(
+            layers=", ".join(present_layers), count=len(prominent_protocols)
+        )
     )
 
     app_stats_text = _extract_app_protocol_stats(
@@ -436,7 +455,7 @@ def extract_tshark_statistics(
     )
 
     protocol_sections = [
-        "=== 解析概要 ===",
+        _("=== Analysis Overview ==="),
         "\n".join(prominent_summary_lines),
         "=== Protocol Hierarchy Statistics (io,phs) ===",
         phs_text,
@@ -453,5 +472,5 @@ def extract_tshark_statistics(
         "present_layers": present_layers,
         "prominent_protocols": prominent_protocols,
         "protocol_stats_text": "\n\n".join(protocol_sections),
-        "flow_stats_text": flow_stats_text if flow_stats_text else "該当する Endpoints / Conversations 統計はありませんでした。",
+        "flow_stats_text": flow_stats_text if flow_stats_text else _("No matching Endpoints / Conversations statistics found."),
     }

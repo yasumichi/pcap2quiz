@@ -19,4 +19,4 @@ pcap2quiz = "pcap2quiz.cli:main"
 where = ["."]
 
 [tool.setuptools.package-data]
-pcap2quiz = ["templates/*", "assets/*"]
+pcap2quiz = ["templates/*/*", "locales/*/LC_MESSAGES/*.mo", "locales/*/LC_MESSAGES/*.po", "locales/*.pot", "assets/*"]

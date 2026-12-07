@@ -146,11 +146,12 @@
 - **チャンク分割と安全弁 (`--max-chunks`):**
   - `chunk_size`（デフォルト: 15）および `max_chars_per_chunk`（デフォルト: 30,000）で分割。
   - 総チャンク数が `--max-chunks`（デフォルト: 20、`0` で無制限）を超過した場合、警告ログを出力して先頭 `--max-chunks` チャンクのみを処理（マクロ統計は PCAP 全体のまま保持）。
-- **段階別プロンプトテンプレート (`templates/`):**
-  - `templates/protocol_stats_prompt.txt`: プロトコル統計用（クイズ候補＋プロトコルサマリー生成）
-  - `templates/flow_stats_prompt.txt`: Endpoints / Conversations 統計用（クイズ候補＋通信フローサマリー生成）
-  - `templates/chunk_quiz_prompt.txt`: パケットチャンク用（マクロサマリー群＋チャンク詳細 → クイズ候補＋チャンクサマリー生成）
-  - `templates/select_quiz_prompt.txt`（`-n` 指定時等）: 収集候補から重複排除・バランス調整の上で指定問数を選抜。
+- **段階別プロンプトテンプレート (`templates/<locale>/`):**
+  - `templates/<locale>/protocol_stats_prompt.txt`: プロトコル統計用（クイズ候補＋プロトコルサマリー生成）
+  - `templates/<locale>/flow_stats_prompt.txt`: Endpoints / Conversations 統計用（クイズ候補＋通信フローサマリー生成）
+  - `templates/<locale>/chunk_quiz_prompt.txt`: パケットチャンク用（マクロサマリー群＋チャンク詳細 → クイズ候補＋チャンクサマリー生成）
+  - `templates/<locale>/select_quiz_prompt.txt`（`-n` 指定時等）: 収集候補から重複排除・バランス調整の上で指定問数を選抜。
+  - ロケール別ディレクトリ（`C`, `ja` 等）から解決し、未存在時は `C` へフォールバックする。
 - **客観的事実とハルシネーション防止の厳格化:**
   - パケットおよび統計出力に実際に存在する事実のみを問う問題設定。
   - 正常トラフィックに対する攻撃の決めつけ禁止、一般的な SOC 運用対応（端末隔離、エスカレーション等）の出題禁止を全プロンプトで継承。
@@ -170,11 +171,25 @@
       - `prompts/`: 各フェーズで LLM に渡したプロンプト群
       - `response.json`: 収集・統合された全クイズデータ JSON
 - **HTML Render:**
-  - `templates/quiz_template.html` をベースに、各問題カードへ `source` バッジ（例: `Protocol Statistics`, `Endpoints / Conversations`, `Frame 1 - 15`）を表示可能にする。
-  - 複数パート分割時は目次ページ `index.html`（`templates/index_template.html`）を生成し、各パートからも目次へ戻れる導線を提供。
+  - `templates/<locale>/quiz_template.html` をベースに、各問題カードへ `source` バッジ（例: `Protocol Statistics`, `Endpoints / Conversations`, `Frame 1 - 15`、英語固定）を表示可能にする。
+  - 複数パート分割時は目次ページ `index.html`（`templates/<locale>/index_template.html`）を生成し、各パートからも目次へ戻れる導線を提供。
   - オフライン動作用 `assets/` コピー仕様を維持。
 - **Aiken Render:**
   - パートごとに Aiken 標準形式（問題文 -> A)〜D) -> ANSWER: X -> 空行）で出力。
+
+### 5.4. 国際化 (i18n) (`i18n.py`)
+- **メッセージ翻訳 (`gettext`):**
+  - Python 標準の `gettext` を使用し、ソースコード上の基準文字列（C ロケール＝英語）を `locales/<locale>/LC_MESSAGES/pcap2quiz.mo` で翻訳する（デフォルト・フォールバックは `C`）。
+- **ロケール解決の優先順位:**
+  1. CLI オプション `--locale`（例: `C`, `ja`, `ja_JP.UTF-8`）
+  2. 環境変数（`LC_ALL` → `LC_MESSAGES` → `LANG`）
+  3. システムロケール（`locale.getlocale()`）
+  4. デフォルト `C`
+- **正規化ルール:**
+  - `ja*`（`ja`, `ja_JP`, `ja_JP.UTF-8` 等）は `ja` に正規化。
+  - `C`, `POSIX`, `en*`, その他未対応ロケールは `C` に正規化。
+- **テンプレート解決:**
+  - `templates/<locale>/<filename>` を優先し、存在しない場合は `templates/C/<filename>` へフォールバック。`--protocol-prompt` / `--flow-prompt` / `--chunk-prompt` で直接パス指定された場合はそれを優先。
 
 ---
 
@@ -187,6 +202,7 @@ Options:
   -m, --model MODEL             使用するOllamaモデル名 (デフォルト: gemma:4)
   -n, --num-questions INT       生成問題数の上限目安 (デフォルト: なし / パケット量に応じ自動収集)
   -o, --output PATH             出力ディレクトリパス (デフォルト: PCAPベース名)
+  --locale LOCALE               出力・UI・プロンプトのロケール (例: C, ja / デフォルト: 環境設定に従う)
   --html-only                   HTML形式のクイズのみ出力
   --aiken-only                  Aiken形式のクイズのみ出力
   --chunk-size INT              1チャンクあたりのパケット数 (デフォルト: 15)

@@ -1,0 +1,409 @@
+# Japanese translations for pcap2quiz.
+# Copyright (C) 2026 pcap2quiz
+# This file is distributed under the same license as the pcap2quiz package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: pcap2quiz 3.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 21:12+0900\n"
+"PO-Revision-Date: 2026-12-07 21:15+0900\n"
+"Last-Translator: pcap2quiz maintainers\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: pcap2quiz/cli.py:33
+#, python-brace-format
+msgid ""
+"[*] [{stage_title}] Generating quiz & summary with Ollama ({model_name})..."
+msgstr "[*] [{stage_title}] Ollama ({model_name}) にてクイズ・サマリーを生成中..."
+
+#: pcap2quiz/cli.py:48 pcap2quiz/deep_packet.py:130
+#, python-brace-format
+msgid "    -> Retrieved {count} quiz candidate(s)."
+msgstr "    -> {count} 問のクイズ候補を取得しました。"
+
+#: pcap2quiz/cli.py:76
+#, python-brace-format
+msgid ""
+"[*] Selecting up to {num_questions} question(s) from {count} candidate(s) "
+"({model_name})..."
+msgstr ""
+"[*] 収集した {count} 問の候補から、上限 {num_questions} 問へ選抜中 "
+"({model_name})..."
+
+#: pcap2quiz/cli.py:139
+msgid "SOC Training Quiz"
+msgstr "SOC演習クイズ"
+
+#: pcap2quiz/cli.py:140
+msgid "Practical quiz based on PCAP analysis"
+msgstr "PCAP解析に基づく実践クイズ"
+
+#: pcap2quiz/cli.py:237
+msgid ""
+"PCAP SOC Quiz Generator (tshark adaptive stats + distributed chunk "
+"generation + Ollama JSON Output)"
+msgstr ""
+"PCAP SOCクイズ生成ツール (tshark 適応型統計 + 分散チャンク生成 + Ollama "
+"JSON Output)"
+
+#: pcap2quiz/cli.py:240
+msgid "Path to the target PCAP file"
+msgstr "解析対象の PCAP ファイルパス"
+
+#: pcap2quiz/cli.py:241
+msgid "Ollama model name to use (default: gemma:4)"
+msgstr "使用するOllamaモデル名 (デフォルト: gemma:4)"
+
+#: pcap2quiz/cli.py:244
+msgid ""
+"Target maximum number of generated questions (default: none / auto-collected "
+"based on packet volume)"
+msgstr "生成問題数の上限目安 (デフォルト: なし / パケット量に応じ自動収集)"
+
+#: pcap2quiz/cli.py:248
+msgid "Output directory path (default: PCAP filename without extension)"
+msgstr "出力ディレクトリパス (デフォルト: PCAPファイル名から拡張子を除いたディレクトリ)"
+
+#: pcap2quiz/cli.py:252
+msgid ""
+"Locale for UI, messages, and prompts (e.g., C, ja; default: follow "
+"environment)"
+msgstr ""
+"UI・メッセージ・プロンプトのロケール (例: C, ja / デフォルト: 環境変数に従う)"
+
+#: pcap2quiz/cli.py:254
+msgid "Output HTML quiz files only"
+msgstr "HTML形式のクイズのみ出力"
+
+#: pcap2quiz/cli.py:255
+msgid "Output Aiken format quiz files only"
+msgstr "Aiken形式のクイズのみ出力"
+
+#: pcap2quiz/cli.py:258
+msgid "Number of packets per chunk (default: 15)"
+msgstr "1チャンクあたりのパケット数 (デフォルト: 15)"
+
+#: pcap2quiz/cli.py:262
+msgid ""
+"Maximum number of chunks for deep inspection (default: 20, 0 for unlimited)"
+msgstr "詳細解析する最大チャンク数 (デフォルト: 20, 0で無制限)"
+
+#: pcap2quiz/cli.py:266
+msgid ""
+"Maximum number of questions per output file (default: 10, 0 for no splitting)"
+msgstr "1ファイルあたりの最大問題数 (デフォルト: 10, 0で分割なし)"
+
+#: pcap2quiz/cli.py:270
+msgid ""
+"Top N entries to display per table for Endpoints/Conversations (default: 30)"
+msgstr "Endpoints/Conversations 等の各テーブル上位出力件数 (デフォルト: 30)"
+
+#: pcap2quiz/cli.py:274
+#, python-format
+msgid "Minimum protocol ratio [%%] to extract detailed stats (default: 1.0)"
+msgstr "詳細統計を取得するプロトコル最小占有率[%%] (デフォルト: 1.0)"
+
+#: pcap2quiz/cli.py:278
+msgid ""
+"Generate quizzes from statistical phases only without packet chunk inspection"
+msgstr "パケットチャンク解析を行わず統計フェーズのみからクイズを生成"
+
+#: pcap2quiz/cli.py:282
+msgid "Only count extracted packets and total chunks without calling LLM"
+msgstr "LLMを呼び出さず、抽出パケット数と総チャンク数の計算のみを実行"
+
+#: pcap2quiz/cli.py:284
+msgid "Path to protocol statistics prompt template"
+msgstr "プロトコル統計用プロンプトテンプレートパス"
+
+#: pcap2quiz/cli.py:285
+msgid "Path to Endpoints/Conversations prompt template"
+msgstr "Endpoints/Conversations用プロンプトテンプレートパス"
+
+#: pcap2quiz/cli.py:286
+msgid "Path to packet chunk prompt template"
+msgstr "パケットチャンク用プロンプトテンプレートパス"
+
+#: pcap2quiz/cli.py:293
+#, python-brace-format
+msgid "[!] PCAP file not found: {path}"
+msgstr "[!] PCAPファイルが見つかりません: {path}"
+
+#: pcap2quiz/cli.py:302 pcap2quiz/stats.py:412
+msgid "[!] No analyzable packet data found."
+msgstr "[!] 解析可能なパケットデータが存在しませんでした。"
+
+#: pcap2quiz/cli.py:309
+msgid ""
+"\n"
+"=== Packet & Chunk Count Summary ==="
+msgstr ""
+"\n"
+"=== パケット・チャンク集計結果 ==="
+
+#: pcap2quiz/cli.py:310
+#, python-brace-format
+msgid "Target file         : {filename}"
+msgstr "対象ファイル      : {filename}"
+
+#: pcap2quiz/cli.py:311
+#, python-brace-format
+msgid "Extracted packets   : {count}"
+msgstr "抽出パケット数    : {count}"
+
+#: pcap2quiz/cli.py:312
+#, python-brace-format
+msgid "Chunk setting       : max {size} packet(s) per chunk"
+msgstr "チャンク設定      : 1チャンク最大 {size} パケット"
+
+#: pcap2quiz/cli.py:313
+#, python-brace-format
+msgid "Total chunks        : {count}"
+msgstr "総チャンク数      : {count}"
+
+#: pcap2quiz/cli.py:316
+#, python-brace-format
+msgid "Chunks to analyze   : {count} (--max-chunks {max_chunks})"
+msgstr "解析予定チャンク数: {count} (--max-chunks {max_chunks})"
+
+#: pcap2quiz/cli.py:323
+#, python-brace-format
+msgid ""
+"[!] Note: Total chunks ({total}) exceeds limit ({limit}). Specify --max-"
+"chunks 0 or a larger value to analyze all chunks."
+msgstr ""
+"[!] 注意: 総チャンク数 ({total}) が上限 ({limit}) を超えています。"
+"全チャンクを解析するには --max-chunks 0 またはより大きな値を指定してください。"
+
+#: pcap2quiz/cli.py:328
+#, python-brace-format
+msgid "Chunks to analyze   : {count} (unlimited)"
+msgstr "解析予定チャンク数: {count} (無制限)"
+
+#: pcap2quiz/cli.py:363
+msgid "Phase 2a: Protocol Statistics"
+msgstr "Phase 2a: プロトコル統計"
+
+#: pcap2quiz/cli.py:372 pcap2quiz/cli.py:382 pcap2quiz/cli.py:384
+#: pcap2quiz/cli.py:472
+msgid "(No summary)"
+msgstr "(要約なし)"
+
+#: pcap2quiz/cli.py:376
+msgid "Phase 2b: Endpoints / Conversations"
+msgstr "Phase 2b: Endpoints / Conversations"
+
+#: pcap2quiz/cli.py:381
+msgid "### Protocol Composition Summary"
+msgstr "### プロトコル構成サマリー"
+
+#: pcap2quiz/cli.py:383
+msgid "### Communication Flow (Endpoints / Conversations) Summary"
+msgstr "### 通信フロー (Endpoints / Conversations) サマリー"
+
+#: pcap2quiz/cli.py:411
+msgid "[!] Failed to generate any valid quiz questions."
+msgstr "[!] 有効なクイズ問題を1問も生成できませんでした。"
+
+#: pcap2quiz/cli.py:429
+#, python-brace-format
+msgid "SOC Training Quiz - {filename}"
+msgstr "SOC演習クイズ - {filename}"
+
+#: pcap2quiz/cli.py:431
+#, python-brace-format
+msgid ""
+"Multiple-choice quiz evaluating traffic statistics, packet analysis, and "
+"protocol understanding based on observed facts in {filename}."
+msgstr ""
+"{filename} の解析事実に基づき、トラフィック統計・パケット解析能力・"
+"プロトコル理解を評価するための選択式クイズです。"
+
+#: pcap2quiz/cli.py:453
+msgid "1. tshark Protocol Hierarchy & Application Protocol Statistics"
+msgstr "1. tshark プロトコル階層 & アプリケーションプロトコル統計"
+
+#: pcap2quiz/cli.py:458
+msgid "2. tshark Endpoints / Conversations Statistics"
+msgstr "2. tshark Endpoints / Conversations 統計"
+
+#: pcap2quiz/cli.py:463
+msgid "3. LLM-Generated Summaries (Macro Statistics & Packet Chunks)"
+msgstr "3. LLM 生成サマリー（マクロ統計 & パケットチャンク別）"
+
+#: pcap2quiz/cli.py:469
+#, python-brace-format
+msgid ""
+"\n"
+"### Chunk {chunk_index} ({packet_range})\n"
+"{summary}"
+msgstr ""
+"\n"
+"### チャンク {chunk_index} ({packet_range})\n"
+"{summary}"
+
+#: pcap2quiz/cli.py:514
+msgid "← Back to Parts Index"
+msgstr "← パート一覧へ戻る"
+
+#: pcap2quiz/cli.py:526
+#, python-brace-format
+msgid "{description} (Questions {start} - {end})"
+msgstr "{description}（第 {start} 〜 {end} 問）"
+
+#: pcap2quiz/cli.py:545
+#, python-brace-format
+msgid "Questions {start} - {end}"
+msgstr "問題 {start} 〜 {end}"
+
+#: pcap2quiz/cli.py:559
+#, python-brace-format
+msgid "[+] Quiz generation complete: {total} question(s)"
+msgstr "[+] クイズ生成完了: 全 {total} 問"
+
+#: pcap2quiz/cli.py:563
+#, python-brace-format
+msgid " (split into {parts} parts)"
+msgstr " ({parts} パートに分割出力)"
+
+#: pcap2quiz/deep_packet.py:35
+msgid ""
+"\n"
+"[... Payload dump truncated due to excessive length ...]"
+msgstr ""
+"\n"
+"[... 長大なペイロードダンプのため末尾を省略 ...]"
+
+#: pcap2quiz/deep_packet.py:114
+#, python-brace-format
+msgid ""
+"[*] Generating quiz & summary from chunk {chunk_index}/{total_chunks} "
+"({packet_range})..."
+msgstr ""
+"[*] チャンク {chunk_index}/{total_chunks} ({packet_range}) からクイズ・サマリーを生成中..."
+
+#: pcap2quiz/deep_packet.py:149
+#, python-brace-format
+msgid "[*] Extracting all packet details and raw payloads with tshark: {path}"
+msgstr "[*] tshark による全パケット詳細・生ペイロード抽出中: {path}"
+
+#: pcap2quiz/deep_packet.py:171
+msgid "[!] Failed to extract packet data."
+msgstr "[!] パケットデータを抽出できませんでした。"
+
+#: pcap2quiz/deep_packet.py:181
+#, python-brace-format
+msgid ""
+"[*] Extracted {packets} packet(s) -> {chunks} chunk(s) (max {chunk_size} "
+"packets per chunk)"
+msgstr ""
+"[*] 抽出パケット数: {packets} -> {chunks} チャンク (1チャンク最大 {chunk_size} パケット)"
+
+#: pcap2quiz/deep_packet.py:190
+#, python-brace-format
+msgid ""
+"[!] Warning: Total chunks ({total}) exceeds --max-chunks ({max_chunks}). "
+"Deep inspection will run only on the first {max_chunks} chunk(s) (overall "
+"statistics still cover all packets)."
+msgstr ""
+"[!] 警告: 総チャンク数 ({total}) が上限 --max-chunks ({max_chunks}) を超えています。"
+"先頭 {max_chunks} チャンクのみ詳細解析を実行します（全体統計は全パケット対象のまま保持されます）。"
+
+#: pcap2quiz/llm.py:91
+#, python-brace-format
+msgid "[!] Prompt template file not found: {path}"
+msgstr "[!] プロンプトテンプレートファイルが見つかりません: {path}"
+
+#: pcap2quiz/llm.py:101
+#, python-brace-format
+msgid ""
+"[!] Prompt template formatting error (unknown placeholder key {key}): {path}"
+msgstr "[!] プロンプトテンプレートのフォーマットエラー (未知の変数キー {key}): {path}"
+
+#: pcap2quiz/llm.py:136
+#, python-brace-format
+msgid "[+] Recovered {count} question(s) from truncated JSON response."
+msgstr "[+] 途切れたJSON応答から {count} 問を救出・復元しました。"
+
+#: pcap2quiz/llm.py:139
+#, python-brace-format
+msgid ""
+"[!] Warning: Failed to parse Ollama response as JSON ({error}). Skipping "
+"this step."
+msgstr ""
+"[!] 警告: Ollama からの応答をJSONとしてパースできませんでした ({error})。"
+"このステップの結果をスキップします。"
+
+#: pcap2quiz/stats.py:61
+msgid ""
+"[!] tshark command not found. Please ensure Wireshark/tshark is installed."
+msgstr ""
+"[!] tshark コマンドが見つかりません。Wireshark/tshark がインストールされているか確認してください。"
+
+#: pcap2quiz/stats.py:64
+#, python-brace-format
+msgid "[!] Failed to execute tshark ({cmd}): {stderr}"
+msgstr "[!] tshark の実行に失敗しました ({cmd}): {stderr}"
+
+#: pcap2quiz/stats.py:209
+#, python-brace-format
+msgid "... (showing top {max_lines} of {total_lines} lines)"
+msgstr "... (全 {total_lines} 行中 上位 {max_lines} 行を表示)"
+
+#: pcap2quiz/stats.py:334
+#, python-brace-format
+msgid "... (showing top {top_n} of {total_rows} entries by traffic volume)"
+msgstr "... (全 {total_rows} 件中 通信量上位 {top_n} 件を表示)"
+
+#: pcap2quiz/stats.py:408
+#, python-brace-format
+msgid ""
+"[*] [Pass 1] Extracting tshark protocol hierarchy statistics (io,phs): {path}"
+msgstr "[*] [Pass 1] tshark プロトコル階層統計 (io,phs) を抽出中: {path}"
+
+#: pcap2quiz/stats.py:420
+#, python-brace-format
+msgid "Total frames: {frames} / Total bytes: {bytes} bytes"
+msgstr "総フレーム数: {frames} / 総バイト数: {bytes} bytes"
+
+#: pcap2quiz/stats.py:423
+#, python-brace-format
+msgid "Detected base layers: {layers}"
+msgstr "検出されたベースレイヤー: {layers}"
+
+#: pcap2quiz/stats.py:424
+msgid "none"
+msgstr "なし"
+
+#: pcap2quiz/stats.py:433
+#, python-brace-format
+msgid "Prominent protocols (ratio >= {threshold:.1f}%): {items}"
+msgstr "顕著なプロトコル (占有率 >= {threshold:.1f}%): {items}"
+
+#: pcap2quiz/stats.py:439
+#, python-brace-format
+msgid "Prominent application protocols (ratio >= {threshold:.1f}%): none"
+msgstr "顕著なアプリケーションプロトコル (占有率 >= {threshold:.1f}%): なし"
+
+#: pcap2quiz/stats.py:445
+#, python-brace-format
+msgid ""
+"[*] [Pass 2] Extracting dynamic statistics (layers: {layers} / prominent "
+"protocols: {count})"
+msgstr ""
+"[*] [Pass 2] 動的統計抽出を実行中 (レイヤー: {layers} / "
+"注目プロトコル: {count} 件)"
+
+#: pcap2quiz/stats.py:458
+msgid "=== Analysis Overview ==="
+msgstr "=== 解析概要 ==="
+
+#: pcap2quiz/stats.py:475
+msgid "No matching Endpoints / Conversations statistics found."
+msgstr "該当する Endpoints / Conversations 統計はありませんでした。"

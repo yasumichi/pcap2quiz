@@ -1,0 +1,50 @@
+You are a senior packet analyst in a SOC (Security Operations Center).
+Target PCAP file: {pcap_filename}
+
+Below are the protocol composition summary from the previous stage and the `tshark` Endpoints / Conversations statistics.
+Carefully inspect them and output the following two items in JSON format:
+1. `summary`: Objective key points regarding the primary communicating hosts (IP/MAC addresses), top conversation pairs, main ports, and traffic volume (frames, bytes, duration) as 3 to 5 concise bullet points in English.
+2. `questions`: Multiple-choice quiz questions (0 to 4 questions) for Tier 1 / Tier 2 SOC analysts, based strictly on objective facts directly readable from the Endpoints / Conversations statistics.
+
+[Important Rules for Question Generation & Summarization (Objective Facts & Anti-Hallucination)]
+1. **Base strictly on facts directly listed in the statistical tables:**
+   - Ask about facts directly identifiable from the provided tables, such as the IP address or conversation pair with the highest traffic volume, asymmetry in bidirectional frame/byte counts, TCP/UDP port numbers in use, or conversation duration.
+   - **Do NOT include any questions about SOC operational procedures such as "what action should the SOC analyst take next", "escalation procedures", or "whether to isolate the endpoint".**
+2. **Restrictions on benign/normal traffic:**
+   - Strictly refrain from labeling traffic as an "attack", "reconnaissance", "C2 communication", or "suspicious traffic" unless there is clear, direct evidence of an attack or anomaly.
+3. **Output quality:**
+   - If there are few noteworthy facts worth questioning, do not force question creation; you may output fewer questions (or `[]`).
+   - Write all question stems, options (A-D), and explanations **strictly in English** (quote IP addresses, MAC addresses, port numbers, etc. verbatim).
+   - `answer` must be a single character: `'A'`, `'B'`, `'C'`, or `'D'`.
+   - `explanation` must be 2 to 3 concise sentences citing the supporting table name, numbers, and addresses.
+
+[English Output Format Example (Follow this exact JSON structure and natural English style)]
+{{
+  "summary": "- The top communicating pair is 192.168.1.10 and 93.184.216.34, accounting for approximately 70% of total bytes.\n- Traffic is centered on destination ports TCP 80 and UDP 53.",
+  "questions": [
+    {{
+      "question": "In the TCP Conversations statistics, which destination port is used by the conversation pair with the highest total byte count?",
+      "options": {{
+        "A": "22",
+        "B": "53",
+        "C": "80",
+        "D": "443"
+      }},
+      "answer": "C",
+      "explanation": "In the TCP Conversations table, the top conversation (192.168.1.10 <-> 93.184.216.34) uses port 80 on the server side."
+    }}
+  ]
+}}
+
+[Protocol Statistics Summary (Reference Context)]
+{protocol_summary}
+
+[Endpoints / Conversations Statistics]
+{flow_stats_text}
+
+============================================================
+[CRITICAL CONSTRAINT: Output Language and Format]
+- The `summary`, as well as every `question`, `options` (A-D), and `explanation` inside `questions`, MUST be written strictly in natural English.
+- Quote objective proper nouns and literal values—such as IP addresses, MAC addresses, port numbers, protocol names, and statistical table field names—verbatim.
+- Output complete, valid JSON containing `summary` and `questions` (0 to 4 questions; an empty array `[]` is acceptable if noteworthy facts are scarce).
+============================================================

@@ -3,6 +3,8 @@ import sys
 from pathlib import Path
 import ollama
 
+from pcap2quiz.i18n import _
+
 
 def get_stage_quiz_json_schema() -> dict:
     """
@@ -86,7 +88,7 @@ def load_and_format_prompt(template_path: str | Path, **kwargs) -> str:
     """
     path = Path(template_path)
     if not path.exists():
-        print(f"[!] プロンプトテンプレートファイルが見つかりません: {path}")
+        print(_("[!] Prompt template file not found: {path}").format(path=path))
         sys.exit(1)
 
     with open(path, "r", encoding="utf-8") as f:
@@ -95,7 +97,11 @@ def load_and_format_prompt(template_path: str | Path, **kwargs) -> str:
     try:
         return template_text.format(**kwargs)
     except KeyError as e:
-        print(f"[!] プロンプトテンプレートのフォーマットエラー (未知の変数キー {e}): {path}")
+        print(
+            _("[!] Prompt template formatting error (unknown placeholder key {key}): {path}").format(
+                key=e, path=path
+            )
+        )
         sys.exit(1)
 
 
@@ -127,9 +133,13 @@ def call_ollama_json(
         repaired = repair_truncated_quiz_json(content)
         if repaired is not None:
             count = len(repaired.get("questions", []))
-            print(f"[+] 途切れたJSON応答から {count} 問を救出・復元しました。")
+            print(_("[+] Recovered {count} question(s) from truncated JSON response.").format(count=count))
             return repaired
-        print(f"[!] 警告: Ollama からの応答をJSONとしてパースできませんでした ({e})。このステップの結果をスキップします。")
+        print(
+            _("[!] Warning: Failed to parse Ollama response as JSON ({error}). Skipping this step.").format(
+                error=e
+            )
+        )
         return {"summary": "", "questions": []}
 
 

@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 
+from pcap2quiz.i18n import _, resolve_template_path
 from pcap2quiz.llm import (
     call_ollama_json,
     get_stage_quiz_json_schema,
@@ -31,7 +32,7 @@ def extract_deep_packets(pcap_path: str | Path) -> list[str]:
         if len(stripped) > MAX_SINGLE_PACKET_CHARS:
             stripped = (
                 stripped[:MAX_SINGLE_PACKET_CHARS]
-                + "\n[... 長大なペイロードダンプのため末尾を省略 ...]"
+                + _("\n[... Payload dump truncated due to excessive length ...]")
             )
         result.append(stripped)
     return result
@@ -97,7 +98,7 @@ def generate_chunk_quiz_with_ollama(
     packet_details += "\n\n".join(packets_in_chunk)
 
     if prompt_template_path is None:
-        prompt_template_path = Path(__file__).parent / "templates" / "chunk_quiz_prompt.txt"
+        prompt_template_path = resolve_template_path("chunk_quiz_prompt.txt")
 
     prompt = load_and_format_prompt(
         prompt_template_path,
@@ -109,7 +110,11 @@ def generate_chunk_quiz_with_ollama(
         packet_details=packet_details,
     )
 
-    print(f"[*] チャンク {chunk_index}/{total_chunks} ({packet_range}) からクイズ・サマリーを生成中...")
+    print(
+        _("[*] Generating quiz & summary from chunk {chunk_index}/{total_chunks} ({packet_range})...").format(
+            chunk_index=chunk_index, total_chunks=total_chunks, packet_range=packet_range
+        )
+    )
 
     data = call_ollama_json(
         prompt=prompt,
@@ -122,7 +127,7 @@ def generate_chunk_quiz_with_ollama(
 
     summary = str(data.get("summary", "")).strip()
     questions = normalize_questions(data.get("questions", []), source_label=packet_range)
-    print(f"    -> {len(questions)} 問のクイズ候補を取得しました。")
+    print(_("    -> Retrieved {count} quiz candidate(s).").format(count=len(questions)))
 
     return {
         "chunk_index": chunk_index,
@@ -141,7 +146,7 @@ def count_packets_and_chunks(
     """
     tshark -n -V -x で全パケットを抽出し、指定条件でチャンク分割した結果を返す
     """
-    print(f"[*] tshark による全パケット詳細・生ペイロード抽出中: {pcap_path}")
+    print(_("[*] Extracting all packet details and raw payloads with tshark: {path}").format(path=pcap_path))
     packets = extract_deep_packets(pcap_path)
     if not packets:
         return [], []
@@ -163,7 +168,7 @@ def run_deep_packet_pipeline(
     """
     packets, all_chunks = count_packets_and_chunks(pcap_path, chunk_size=chunk_size)
     if not packets:
-        print("[!] パケットデータを抽出できませんでした。")
+        print(_("[!] Failed to extract packet data."))
         return {
             "total_packets": 0,
             "total_chunks_detected": 0,
@@ -172,13 +177,20 @@ def run_deep_packet_pipeline(
         }
 
     total_detected = len(all_chunks)
-    print(f"[*] 抽出パケット数: {len(packets)} -> {total_detected} チャンク (1チャンク最大 {chunk_size} パケット)")
+    print(
+        _("[*] Extracted {packets} packet(s) -> {chunks} chunk(s) (max {chunk_size} packets per chunk)").format(
+            packets=len(packets), chunks=total_detected, chunk_size=chunk_size
+        )
+    )
 
     chunks_to_process = all_chunks
     if max_chunks > 0 and total_detected > max_chunks:
         print(
-            f"[!] 警告: 総チャンク数 ({total_detected}) が上限 --max-chunks ({max_chunks}) を超えています。"
-            f"先頭 {max_chunks} チャンクのみ詳細解析を実行します（全体統計は全パケット対象のまま保持されます）。"
+            _(
+                "[!] Warning: Total chunks ({total}) exceeds --max-chunks ({max_chunks}). "
+                "Deep inspection will run only on the first {max_chunks} chunk(s) "
+                "(overall statistics still cover all packets)."
+            ).format(total=total_detected, max_chunks=max_chunks)
         )
         chunks_to_process = all_chunks[:max_chunks]
 

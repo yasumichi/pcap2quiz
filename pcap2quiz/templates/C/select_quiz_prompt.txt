@@ -1,0 +1,19 @@
+You are an editor of SOC (Security Operations Center) training materials.
+Target PCAP file: {pcap_filename}
+
+Below are {candidate_count} quiz candidates (JSON array with 0-based `index`) collected from the PCAP statistical analysis and each packet chunk.
+From these candidates, remove duplicate or overly similar questions and select the **top {num_questions} questions with a good balance between macro perspective (overall statistics) and micro perspective (packet header & payload analysis)**.
+
+[Selection Criteria]
+1. When multiple duplicate questions ask about the same fact in the same packet or table, keep only the single question with the clearest, most practical explanation.
+2. Include a balanced mix of questions from statistics (Protocol Statistics / Endpoints & Conversations) and from individual packet (Frame) payload/header details.
+3. Store exactly `{num_questions}` unique `index` values (or all candidates if the total candidate count is less than `{num_questions}`) in the `selected_indices` array without duplicates.
+
+[Quiz Candidate List]
+{candidates_json}
+
+============================================================
+[CRITICAL CONSTRAINT: Output Format and Selection Count]
+- Output complete, valid JSON containing ONLY the `selected_indices` array (integer indices >= 0 and < {candidate_count}).
+- Duplicate indices are strictly prohibited. Store the exact requested `{num_questions}` indices (or all `{candidate_count}` if fewer than `{num_questions}` are available).
+============================================================

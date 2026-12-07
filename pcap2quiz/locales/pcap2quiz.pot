@@ -1,0 +1,389 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 21:12+0900\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:33
+#, python-brace-format
+msgid ""
+"[*] [{stage_title}] Generating quiz & summary with Ollama ({model_name})..."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:48
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:130
+#, python-brace-format
+msgid "    -> Retrieved {count} quiz candidate(s)."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:76
+#, python-brace-format
+msgid ""
+"[*] Selecting up to {num_questions} question(s) from {count} candidate(s) "
+"({model_name})..."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:139
+msgid "SOC Training Quiz"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:140
+msgid "Practical quiz based on PCAP analysis"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:237
+msgid ""
+"PCAP SOC Quiz Generator (tshark adaptive stats + distributed chunk "
+"generation + Ollama JSON Output)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:240
+msgid "Path to the target PCAP file"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:241
+msgid "Ollama model name to use (default: gemma:4)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:244
+msgid ""
+"Target maximum number of generated questions (default: none / auto-collected "
+"based on packet volume)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:248
+msgid "Output directory path (default: PCAP filename without extension)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:252
+msgid ""
+"Locale for UI, messages, and prompts (e.g., C, ja; default: follow "
+"environment)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:254
+msgid "Output HTML quiz files only"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:255
+msgid "Output Aiken format quiz files only"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:258
+msgid "Number of packets per chunk (default: 15)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:262
+msgid ""
+"Maximum number of chunks for deep inspection (default: 20, 0 for unlimited)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:266
+msgid ""
+"Maximum number of questions per output file (default: 10, 0 for no splitting)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:270
+msgid ""
+"Top N entries to display per table for Endpoints/Conversations (default: 30)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:274
+#, python-format
+msgid "Minimum protocol ratio [%%] to extract detailed stats (default: 1.0)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:278
+msgid ""
+"Generate quizzes from statistical phases only without packet chunk inspection"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:282
+msgid "Only count extracted packets and total chunks without calling LLM"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:284
+msgid "Path to protocol statistics prompt template"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:285
+msgid "Path to Endpoints/Conversations prompt template"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:286
+msgid "Path to packet chunk prompt template"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:293
+#, python-brace-format
+msgid "[!] PCAP file not found: {path}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:302
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:412
+msgid "[!] No analyzable packet data found."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:309
+msgid ""
+"\n"
+"=== Packet & Chunk Count Summary ==="
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:310
+#, python-brace-format
+msgid "Target file         : {filename}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:311
+#, python-brace-format
+msgid "Extracted packets   : {count}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:312
+#, python-brace-format
+msgid "Chunk setting       : max {size} packet(s) per chunk"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:313
+#, python-brace-format
+msgid "Total chunks        : {count}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:316
+#, python-brace-format
+msgid "Chunks to analyze   : {count} (--max-chunks {max_chunks})"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:323
+#, python-brace-format
+msgid ""
+"[!] Note: Total chunks ({total}) exceeds limit ({limit}). Specify --max-"
+"chunks 0 or a larger value to analyze all chunks."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:328
+#, python-brace-format
+msgid "Chunks to analyze   : {count} (unlimited)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:363
+msgid "Phase 2a: Protocol Statistics"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:372
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:382
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:384
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:472
+msgid "(No summary)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:376
+msgid "Phase 2b: Endpoints / Conversations"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:381
+msgid "### Protocol Composition Summary"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:383
+msgid "### Communication Flow (Endpoints / Conversations) Summary"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:411
+msgid "[!] Failed to generate any valid quiz questions."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:429
+#, python-brace-format
+msgid "SOC Training Quiz - {filename}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:431
+#, python-brace-format
+msgid ""
+"Multiple-choice quiz evaluating traffic statistics, packet analysis, and "
+"protocol understanding based on observed facts in {filename}."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:453
+msgid "1. tshark Protocol Hierarchy & Application Protocol Statistics"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:458
+msgid "2. tshark Endpoints / Conversations Statistics"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:463
+msgid "3. LLM-Generated Summaries (Macro Statistics & Packet Chunks)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:469
+#, python-brace-format
+msgid ""
+"\n"
+"### Chunk {chunk_index} ({packet_range})\n"
+"{summary}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:514
+msgid "← Back to Parts Index"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:526
+#, python-brace-format
+msgid "{description} (Questions {start} - {end})"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:545
+#, python-brace-format
+msgid "Questions {start} - {end}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:559
+#, python-brace-format
+msgid "[+] Quiz generation complete: {total} question(s)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/cli.py:563
+#, python-brace-format
+msgid " (split into {parts} parts)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:35
+msgid ""
+"\n"
+"[... Payload dump truncated due to excessive length ...]"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:114
+#, python-brace-format
+msgid ""
+"[*] Generating quiz & summary from chunk {chunk_index}/{total_chunks} "
+"({packet_range})..."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:149
+#, python-brace-format
+msgid "[*] Extracting all packet details and raw payloads with tshark: {path}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:171
+msgid "[!] Failed to extract packet data."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:181
+#, python-brace-format
+msgid ""
+"[*] Extracted {packets} packet(s) -> {chunks} chunk(s) (max {chunk_size} "
+"packets per chunk)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/deep_packet.py:190
+#, python-brace-format
+msgid ""
+"[!] Warning: Total chunks ({total}) exceeds --max-chunks ({max_chunks}). "
+"Deep inspection will run only on the first {max_chunks} chunk(s) (overall "
+"statistics still cover all packets)."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/llm.py:91
+#, python-brace-format
+msgid "[!] Prompt template file not found: {path}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/llm.py:101
+#, python-brace-format
+msgid ""
+"[!] Prompt template formatting error (unknown placeholder key {key}): {path}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/llm.py:136
+#, python-brace-format
+msgid "[+] Recovered {count} question(s) from truncated JSON response."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/llm.py:139
+#, python-brace-format
+msgid ""
+"[!] Warning: Failed to parse Ollama response as JSON ({error}). Skipping "
+"this step."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:61
+msgid ""
+"[!] tshark command not found. Please ensure Wireshark/tshark is installed."
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:64
+#, python-brace-format
+msgid "[!] Failed to execute tshark ({cmd}): {stderr}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:209
+#, python-brace-format
+msgid "... (showing top {max_lines} of {total_lines} lines)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:334
+#, python-brace-format
+msgid "... (showing top {top_n} of {total_rows} entries by traffic volume)"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:408
+#, python-brace-format
+msgid ""
+"[*] [Pass 1] Extracting tshark protocol hierarchy statistics (io,phs): {path}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:420
+#, python-brace-format
+msgid "Total frames: {frames} / Total bytes: {bytes} bytes"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:423
+#, python-brace-format
+msgid "Detected base layers: {layers}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:424
+msgid "none"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:433
+#, python-brace-format
+msgid "Prominent protocols (ratio >= {threshold:.1f}%): {items}"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:439
+#, python-brace-format
+msgid "Prominent application protocols (ratio >= {threshold:.1f}%): none"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:445
+#, python-brace-format
+msgid ""
+"[*] [Pass 2] Extracting dynamic statistics (layers: {layers} / prominent "
+"protocols: {count})"
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:458
+msgid "=== Analysis Overview ==="
+msgstr ""
+
+#: /home/yasumichi/projects/pcap2quiz/pcap2quiz/stats.py:475
+msgid "No matching Endpoints / Conversations statistics found."
+msgstr ""

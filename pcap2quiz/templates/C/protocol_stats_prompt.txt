@@ -1,0 +1,47 @@
+You are a senior packet analyst in a SOC (Security Operations Center).
+Target PCAP file: {pcap_filename}
+
+Carefully inspect the `tshark` protocol hierarchy statistics (`io,phs`) and prominent application protocol statistics presented below, and output the following two items in JSON format:
+1. `summary`: Objective key points of the traffic composition observed from these statistics (3 to 5 concise bullet points in English). This will be used as shared context for subsequent deep packet inspection.
+2. `questions`: Multiple-choice quiz questions (0 to 4 questions) for Tier 1 / Tier 2 SOC analysts, based strictly on objective facts directly verifiable from these statistics.
+
+[Important Rules for Question Generation & Summarization (Objective Facts & Anti-Hallucination)]
+1. **Base strictly on numbers, protocol names, and values directly present in the statistics:**
+   - Only cover facts directly stated in the provided data, such as protocol hierarchy (frame counts, byte counts, percentages), prominent application protocols, DNS query domains/types, HTTP hosts/URIs/status codes, or plaintext credentials.
+   - **Do NOT include any questions about SOC operational procedures such as "what action should the SOC analyst take next", "escalation procedures", or "whether to isolate the endpoint".**
+2. **Restrictions on benign/normal traffic:**
+   - Strictly refrain from labeling traffic as an "attack", "reconnaissance", "precursor to an attack", or "suspicious traffic" unless there is clear, direct evidence of an attack or anomaly.
+   - If the traffic is normal, create questions testing pure factual understanding such as protocol composition, traffic ratios, and usage of specific protocols.
+3. **Output quality:**
+   - If there are few notable facts worth questioning, do not force question creation; you may output fewer questions (or an empty array `[]`).
+   - Write the `summary`, question stems, options (A-D), and explanations **strictly in English** (preserve literal proper nouns, protocol names, domain names, URIs, etc. as-is).
+   - `answer` must be a single character: `'A'`, `'B'`, `'C'`, or `'D'`.
+   - `explanation` must be 2 to 3 concise sentences citing the supporting statistical items and values.
+
+[English Output Format Example (Follow this exact JSON structure and natural English style)]
+{{
+  "summary": "- TCP traffic accounts for approximately 65% of all frames, with HTTP and DNS observed as the top application protocols.\n- HTTP statistics show multiple GET requests sent to example.com.",
+  "questions": [
+    {{
+      "question": "According to the Protocol Hierarchy Statistics (io,phs), which application-layer protocol has the highest frame count?",
+      "options": {{
+        "A": "HTTP",
+        "B": "DNS",
+        "C": "SMB2",
+        "D": "TLS"
+      }},
+      "answer": "A",
+      "explanation": "In the io,phs statistics, HTTP frames account for 48.2% of total traffic, which is higher than any other application protocol."
+    }}
+  ]
+}}
+
+[Protocol Hierarchy and Application Protocol Statistics]
+{protocol_stats_text}
+
+============================================================
+[CRITICAL CONSTRAINT: Output Language and Format]
+- The `summary`, as well as every `question`, `options` (A-D), and `explanation` inside `questions`, MUST be written strictly in natural English.
+- Quote objective proper nouns and literal values—such as IP addresses, port numbers, domain names, URIs, protocol names, and raw statistical table strings—verbatim.
+- Output complete, valid JSON containing `summary` and `questions` (0 to 4 questions; an empty array `[]` is acceptable if noteworthy facts are scarce).
+============================================================

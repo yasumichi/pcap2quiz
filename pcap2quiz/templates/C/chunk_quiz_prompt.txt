@@ -1,0 +1,53 @@
+You are a senior packet analyst in a SOC (Security Operations Center).
+Target PCAP file: {pcap_filename}
+Current analysis scope: Chunk {chunk_index}/{total_chunks} (Packet range: {packet_range})
+
+Below are the overall PCAP statistics summary (shared context) and the Wireshark verbose dump (all header fields + Hex/ASCII raw payload) for this chunk.
+Carefully inspect them and output the following two items in JSON format:
+1. `summary`: Objective key points of the communications and payloads observed in this chunk ({packet_range}) as 3 to 5 concise bullet points in English (do NOT copy raw Hex dumps verbatim in full).
+2. `questions`: Practical multiple-choice quiz questions (0 to 3 questions) based on **objective facts directly verifiable** from the packet headers or payloads in this chunk.
+
+[Important Rules for Question Generation & Summarization (Objective Facts & Anti-Hallucination)]
+1. **Specific questions grounded in Deep Packet Inspection (DPI):**
+   - Create questions asking about specific frame numbers, source/destination IPs, MACs, ports, TCP flags (SYN/ACK/PSH/RST/FIN, etc.), TTL, Window size, DNS query names/responses, HTTP methods/URIs/headers/responses, and **specific strings, commands, parameters, or data values actually present in the Hex/ASCII payload**.
+   - **Do NOT include any questions about SOC operational procedures such as "what action should the SOC analyst take next", "escalation procedures", or "whether to isolate the endpoint".**
+2. **Generate only worthwhile questions (0 questions is acceptable):**
+   - For chunks with low educational value—such as consecutive plain TCP ACKs or keep-alives—do not force questions; set `questions` to an empty array `[]`.
+   - Use the statistics summary as context for understanding, and focus primarily on facts directly supported by packets within this chunk ({packet_range}).
+3. **Restrictions on benign/normal traffic:**
+   - Unless there is direct evidence of a clear attack or anomaly, strictly refrain from labeling traffic as an "attack", "reconnaissance", "malware", or "suspicious intrusion".
+4. **Output format:**
+   - Write all question stems, options (A-D), and explanations **strictly in English** (quote IPs, ports, domains, raw payload strings/commands, etc. verbatim).
+   - `answer` must be a single character: `'A'`, `'B'`, `'C'`, or `'D'`.
+   - `explanation` must be 2 to 3 concise sentences specifying the supporting frame number, header field, or payload string.
+
+[English Output Format Example (Follow this exact JSON structure and natural English style)]
+{{
+  "summary": "- In Frame 5, plaintext authentication commands are sent over TCP port 21 from 192.168.1.10 to 192.168.1.20.\n- Server response codes are observed in the subsequent Frames 6 to 8.",
+  "questions": [
+    {{
+      "question": "Which plaintext string is contained in the TCP payload of Frame 5?",
+      "options": {{
+        "A": "USER admin",
+        "B": "PASS secret123",
+        "C": "GET /index.html",
+        "D": "HELO mail.example.com"
+      }},
+      "answer": "B",
+      "explanation": "The ASCII dump of the TCP data section in Frame 5 directly shows the plaintext string 'PASS secret123' being transmitted."
+    }}
+  ]
+}}
+
+[Overall PCAP Statistics Summary (Shared Context)]
+{macro_summary}
+
+[Packet Detail Dump for This Chunk ({packet_range})]
+{packet_details}
+
+============================================================
+[CRITICAL CONSTRAINT: Output Language and Format]
+- The `summary`, as well as every `question`, `options` (A-D), and `explanation` inside `questions`, MUST be written strictly in natural English.
+- Quote objective proper nouns and literal values—such as IP addresses, port numbers, domain names, protocol names, and raw strings/commands inside packets—verbatim.
+- Output complete, valid JSON containing `summary` and `questions` (0 to 3 questions; an empty array `[]` is acceptable if noteworthy facts are scarce).
+============================================================
