@@ -50,5 +50,6 @@
 - 上記のパケット詳細ダンプは英語で記述されていますが、生成する `summary`、および `questions` 内の問題文（question）、選択肢（options A-D）、解説（explanation）は【すべて必ず日本語】で出力してください。
 - 英語での要約・問題文・選択肢・解説の出力は厳格に禁止します（Do NOT answer in English. The summary and all questions, options, and explanations must be strictly written in Japanese.）。
 - ただし、IPアドレス、ポート番号、ドメイン名、プロトコル名、パケット内の生文字列・コマンド名などの客観的な固有名詞・値はそのまま引用してください。
-- 出力は `summary` と `questions`（0〜3問、出題価値のある事実が乏しい場合は空配列 `[]` も可）を含む完全なJSONとしてください。
+- 出力は `summary`（必ず非空の要約文）と `questions`（0〜3問、出題価値のある事実が乏しい場合は空配列 `[]` も可）を含む次のJSON構造のみとしてください:
+  `{{"summary": "...", "questions": [{{"question": "...", "options": {{"A": "...", "B": "...", "C": "...", "D": "..."}}, "answer": "A", "explanation": "..."}}]}}`
 ============================================================

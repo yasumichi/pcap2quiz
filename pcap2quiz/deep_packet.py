@@ -38,7 +38,7 @@ def extract_deep_packets(pcap_path: str | Path) -> list[str]:
     return result
 
 
-def chunk_packets(packets: list[str], chunk_size: int = 15, max_chars_per_chunk: int = 30000) -> list[list[str]]:
+def chunk_packets(packets: list[str], chunk_size: int = 15, max_chars_per_chunk: int = 18000) -> list[list[str]]:
     """
     パケットリストをチャンクに分割する。
     1チャンクあたりのパケット数（chunk_size）および文字数上限（max_chars_per_chunk）を考慮。
@@ -141,7 +141,7 @@ def generate_chunk_quiz_with_ollama(
 def count_packets_and_chunks(
     pcap_path: str | Path,
     chunk_size: int = 15,
-    max_chars_per_chunk: int = 30000,
+    max_chars_per_chunk: int = 18000,
 ) -> tuple[list[str], list[list[str]]]:
     """
     tshark -n -V -x で全パケットを抽出し、指定条件でチャンク分割した結果を返す

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pcap2quiz 3.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 21:12+0900\n"
+"POT-Creation-Date: 2026-12-07 21:20+0900\n"
 "PO-Revision-Date: 2026-12-07 21:15+0900\n"
 "Last-Translator: pcap2quiz maintainers\n"
 "Language-Team: Japanese\n"
@@ -20,7 +20,8 @@ msgstr ""
 #, python-brace-format
 msgid ""
 "[*] [{stage_title}] Generating quiz & summary with Ollama ({model_name})..."
-msgstr "[*] [{stage_title}] Ollama ({model_name}) にてクイズ・サマリーを生成中..."
+msgstr ""
+"[*] [{stage_title}] Ollama ({model_name}) にてクイズ・サマリーを生成中..."
 
 #: pcap2quiz/cli.py:48 pcap2quiz/deep_packet.py:130
 #, python-brace-format
@@ -49,8 +50,8 @@ msgid ""
 "PCAP SOC Quiz Generator (tshark adaptive stats + distributed chunk "
 "generation + Ollama JSON Output)"
 msgstr ""
-"PCAP SOCクイズ生成ツール (tshark 適応型統計 + 分散チャンク生成 + Ollama "
-"JSON Output)"
+"PCAP SOCクイズ生成ツール (tshark 適応型統計 + 分散チャンク生成 + Ollama JSON "
+"Output)"
 
 #: pcap2quiz/cli.py:240
 msgid "Path to the target PCAP file"
@@ -68,7 +69,9 @@ msgstr "生成問題数の上限目安 (デフォルト: なし / パケット�
 
 #: pcap2quiz/cli.py:248
 msgid "Output directory path (default: PCAP filename without extension)"
-msgstr "出力ディレクトリパス (デフォルト: PCAPファイル名から拡張子を除いたディレクトリ)"
+msgstr ""
+"出力ディレクトリパス (デフォルト: PCAPファイル名から拡張子を除いたディレクト"
+"リ)"
 
 #: pcap2quiz/cli.py:252
 msgid ""
@@ -178,8 +181,8 @@ msgid ""
 "[!] Note: Total chunks ({total}) exceeds limit ({limit}). Specify --max-"
 "chunks 0 or a larger value to analyze all chunks."
 msgstr ""
-"[!] 注意: 総チャンク数 ({total}) が上限 ({limit}) を超えています。"
-"全チャンクを解析するには --max-chunks 0 またはより大きな値を指定してください。"
+"[!] 注意: 総チャンク数 ({total}) が上限 ({limit}) を超えています。全チャンク"
+"を解析するには --max-chunks 0 またはより大きな値を指定してください。"
 
 #: pcap2quiz/cli.py:328
 #, python-brace-format
@@ -222,8 +225,8 @@ msgid ""
 "Multiple-choice quiz evaluating traffic statistics, packet analysis, and "
 "protocol understanding based on observed facts in {filename}."
 msgstr ""
-"{filename} の解析事実に基づき、トラフィック統計・パケット解析能力・"
-"プロトコル理解を評価するための選択式クイズです。"
+"{filename} の解析事実に基づき、トラフィック統計・パケット解析能力・プロトコル"
+"理解を評価するための選択式クイズです。"
 
 #: pcap2quiz/cli.py:453
 msgid "1. tshark Protocol Hierarchy & Application Protocol Statistics"
@@ -286,7 +289,8 @@ msgid ""
 "[*] Generating quiz & summary from chunk {chunk_index}/{total_chunks} "
 "({packet_range})..."
 msgstr ""
-"[*] チャンク {chunk_index}/{total_chunks} ({packet_range}) からクイズ・サマリーを生成中..."
+"[*] チャンク {chunk_index}/{total_chunks} ({packet_range}) からクイズ・サマ"
+"リーを生成中..."
 
 #: pcap2quiz/deep_packet.py:149
 #, python-brace-format
@@ -303,7 +307,8 @@ msgid ""
 "[*] Extracted {packets} packet(s) -> {chunks} chunk(s) (max {chunk_size} "
 "packets per chunk)"
 msgstr ""
-"[*] 抽出パケット数: {packets} -> {chunks} チャンク (1チャンク最大 {chunk_size} パケット)"
+"[*] 抽出パケット数: {packets} -> {chunks} チャンク (1チャンク最大 "
+"{chunk_size} パケット)"
 
 #: pcap2quiz/deep_packet.py:190
 #, python-brace-format
@@ -312,39 +317,46 @@ msgid ""
 "Deep inspection will run only on the first {max_chunks} chunk(s) (overall "
 "statistics still cover all packets)."
 msgstr ""
-"[!] 警告: 総チャンク数 ({total}) が上限 --max-chunks ({max_chunks}) を超えています。"
-"先頭 {max_chunks} チャンクのみ詳細解析を実行します（全体統計は全パケット対象のまま保持されます）。"
+"[!] 警告: 総チャンク数 ({total}) が上限 --max-chunks ({max_chunks}) を超えて"
+"います。先頭 {max_chunks} チャンクのみ詳細解析を実行します（全体統計は全パ"
+"ケット対象のまま保持されます）。"
 
-#: pcap2quiz/llm.py:91
+#: pcap2quiz/llm.py:123
 #, python-brace-format
 msgid "[!] Prompt template file not found: {path}"
 msgstr "[!] プロンプトテンプレートファイルが見つかりません: {path}"
 
-#: pcap2quiz/llm.py:101
+#: pcap2quiz/llm.py:133
 #, python-brace-format
 msgid ""
 "[!] Prompt template formatting error (unknown placeholder key {key}): {path}"
-msgstr "[!] プロンプトテンプレートのフォーマットエラー (未知の変数キー {key}): {path}"
+msgstr ""
+"[!] プロンプトテンプレートのフォーマットエラー (未知の変数キー {key}): {path}"
 
-#: pcap2quiz/llm.py:136
+#: pcap2quiz/llm.py:181
 #, python-brace-format
 msgid "[+] Recovered {count} question(s) from truncated JSON response."
 msgstr "[+] 途切れたJSON応答から {count} 問を救出・復元しました。"
 
-#: pcap2quiz/llm.py:139
+#: pcap2quiz/llm.py:183
+msgid "[!] Warning: JSON response was truncated; recovered summary only."
+msgstr "[!] 警告: JSON応答が途中で途切れたため、サマリーのみを救出・復元しました。"
+
+#: pcap2quiz/llm.py:189
 #, python-brace-format
 msgid ""
-"[!] Warning: Failed to parse Ollama response as JSON ({error}). Skipping "
-"this step."
+"[!] Warning: Failed to parse Ollama response as JSON ({error}, "
+"done_reason={done_reason}, eval_count={eval_count}). Skipping this step."
 msgstr ""
-"[!] 警告: Ollama からの応答をJSONとしてパースできませんでした ({error})。"
-"このステップの結果をスキップします。"
+"[!] 警告: Ollama からの応答をJSONとしてパースできませんでした ({error}, "
+"done_reason={done_reason}, eval_count={eval_count})。このステップの結果をスキップします。"
 
 #: pcap2quiz/stats.py:61
 msgid ""
 "[!] tshark command not found. Please ensure Wireshark/tshark is installed."
 msgstr ""
-"[!] tshark コマンドが見つかりません。Wireshark/tshark がインストールされているか確認してください。"
+"[!] tshark コマンドが見つかりません。Wireshark/tshark がインストールされてい"
+"るか確認してください。"
 
 #: pcap2quiz/stats.py:64
 #, python-brace-format
@@ -397,8 +409,8 @@ msgid ""
 "[*] [Pass 2] Extracting dynamic statistics (layers: {layers} / prominent "
 "protocols: {count})"
 msgstr ""
-"[*] [Pass 2] 動的統計抽出を実行中 (レイヤー: {layers} / "
-"注目プロトコル: {count} 件)"
+"[*] [Pass 2] 動的統計抽出を実行中 (レイヤー: {layers} / 注目プロトコル: "
+"{count} 件)"
 
 #: pcap2quiz/stats.py:458
 msgid "=== Analysis Overview ==="

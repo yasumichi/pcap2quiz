@@ -49,5 +49,6 @@ Carefully inspect them and output the following two items in JSON format:
 [CRITICAL CONSTRAINT: Output Language and Format]
 - The `summary`, as well as every `question`, `options` (A-D), and `explanation` inside `questions`, MUST be written strictly in natural English.
 - Quote objective proper nouns and literal values—such as IP addresses, port numbers, domain names, protocol names, and raw strings/commands inside packets—verbatim.
-- Output complete, valid JSON containing `summary` and `questions` (0 to 3 questions; an empty array `[]` is acceptable if noteworthy facts are scarce).
+- Output ONLY valid JSON matching the schema below (`summary` must always be a non-empty summary, and `questions` contains 0 to 3 items or `[]` if noteworthy facts are scarce):
+  `{{"summary": "...", "questions": [{{"question": "...", "options": {{"A": "...", "B": "...", "C": "...", "D": "..."}}, "answer": "A", "explanation": "..."}}]}}`
 ============================================================

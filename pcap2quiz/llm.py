@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from pathlib import Path
 import ollama
@@ -58,27 +59,58 @@ def get_selection_json_schema() -> dict:
     }
 
 
+def _extract_summary_from_truncated_json(content: str) -> str:
+    """Extract a complete JSON string value for 'summary' from truncated output if present."""
+    m = re.search(r'"summary"\s*:\s*"', content)
+    if not m:
+        return ""
+    quote_idx = m.end() - 1
+    try:
+        summary_val, _end = json.JSONDecoder().raw_decode(content, quote_idx)
+        return summary_val.strip() if isinstance(summary_val, str) else ""
+    except json.JSONDecodeError:
+        return ""
+
+
+def _strip_markdown_code_fence(content: str) -> str:
+    """Strip surrounding markdown code fences if a model emits ```json ... ```."""
+    stripped = content.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```[A-Za-z0-9_-]*\s*", "", stripped)
+        stripped = re.sub(r"\s*```$", "", stripped)
+    return stripped.strip()
+
+
 def repair_truncated_quiz_json(content: str) -> dict | None:
     """
     LLMのコンテキスト上限等で末尾が途切れた不完全なJSON文字列から、
-    完全に生成完了している問題オブジェクトを救出・修復する
+    完全に生成完了している問題オブジェクトまたは summary を救出・修復する
     """
+    cleaned = _strip_markdown_code_fence(content)
+    if not cleaned:
+        return None
+
     try:
-        return json.loads(content)
+        return json.loads(cleaned)
     except json.JSONDecodeError:
         pass
 
-    last_brace = content.rfind("}")
+    last_brace = cleaned.rfind("}")
     while last_brace != -1:
-        candidate = content[: last_brace + 1].strip()
-        for suffix in ("]}", "}"):
+        candidate = cleaned[: last_brace + 1].strip()
+        for suffix in ("]}", "}", "}]}"):
             try:
                 data = json.loads(candidate + suffix)
                 if isinstance(data, dict) and isinstance(data.get("questions"), list):
                     return data
             except json.JSONDecodeError:
                 pass
-        last_brace = content.rfind("}", 0, last_brace)
+        last_brace = cleaned.rfind("}", 0, last_brace)
+
+    summary_only = _extract_summary_from_truncated_json(cleaned)
+    if summary_only:
+        return {"summary": summary_only, "questions": []}
+
     return None
 
 
@@ -112,33 +144,51 @@ def call_ollama_json(
     temperature: float = 0.25,
     num_predict: int = 4096,
     num_ctx: int = 16384,
+    think: bool = False,
 ) -> dict:
     """
     Ollama API を呼び出して JSON Schema に準拠した辞書データを取得する
     """
-    response = ollama.chat(
-        model=model_name,
-        messages=[{"role": "user", "content": prompt}],
-        format=schema,
-        options={
+    request_kwargs = {
+        "model": model_name,
+        "messages": [{"role": "user", "content": prompt}],
+        "format": schema,
+        "options": {
             "temperature": temperature,
             "num_predict": num_predict,
             "num_ctx": num_ctx,
         },
-    )
-    content = response["message"]["content"]
+    }
     try:
-        return json.loads(content)
+        response = ollama.chat(**request_kwargs, think=think)
+    except TypeError:
+        response = ollama.chat(**request_kwargs)
+    except Exception as e:
+        if "think" in str(e).lower():
+            response = ollama.chat(**request_kwargs)
+        else:
+            raise
+
+    content = response["message"]["content"] or ""
+    cleaned = _strip_markdown_code_fence(content)
+    try:
+        return json.loads(cleaned)
     except json.JSONDecodeError as e:
-        repaired = repair_truncated_quiz_json(content)
+        repaired = repair_truncated_quiz_json(cleaned)
         if repaired is not None:
             count = len(repaired.get("questions", []))
-            print(_("[+] Recovered {count} question(s) from truncated JSON response.").format(count=count))
+            if count > 0:
+                print(_("[+] Recovered {count} question(s) from truncated JSON response.").format(count=count))
+            else:
+                print(_("[!] Warning: JSON response was truncated; recovered summary only."))
             return repaired
+        done_reason = response.get("done_reason", "unknown")
+        eval_count = response.get("eval_count", "?")
         print(
-            _("[!] Warning: Failed to parse Ollama response as JSON ({error}). Skipping this step.").format(
-                error=e
-            )
+            _(
+                "[!] Warning: Failed to parse Ollama response as JSON "
+                "({error}, done_reason={done_reason}, eval_count={eval_count}). Skipping this step."
+            ).format(error=e, done_reason=done_reason, eval_count=eval_count)
         )
         return {"summary": "", "questions": []}
 
