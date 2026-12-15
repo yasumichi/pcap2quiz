@@ -140,7 +140,7 @@ def load_and_format_prompt(template_path: str | Path, **kwargs) -> str:
 def call_ollama_json(
     prompt: str,
     schema: dict,
-    model_name: str = "gemma:4",
+    model_name: str = "gemma4",
     temperature: float = 0.25,
     num_predict: int = 4096,
     num_ctx: int = 16384,

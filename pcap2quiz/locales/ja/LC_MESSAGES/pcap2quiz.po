@@ -58,8 +58,8 @@ msgid "Path to the target PCAP file"
 msgstr "解析対象の PCAP ファイルパス"
 
 #: pcap2quiz/cli.py:241
-msgid "Ollama model name to use (default: gemma:4)"
-msgstr "使用するOllamaモデル名 (デフォルト: gemma:4)"
+msgid "Ollama model name to use (default: gemma4)"
+msgstr "使用するOllamaモデル名 (デフォルト: gemma4)"
 
 #: pcap2quiz/cli.py:244
 msgid ""

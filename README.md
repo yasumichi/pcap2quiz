@@ -32,7 +32,7 @@ Supported output formats include **interactive HTML** that works directly in a b
 - Python 3.10 or higher
 - [Wireshark / tshark](https://www.wireshark.org/) (Required for statistics extraction and detailed packet/payload analysis)
 - [Ollama](https://ollama.com/) (Local LLM server)
-  - Example models: `gemma:4`, `gemma2`, etc.
+  - Example models: `gemma4`, `gemma2`, etc.
 
 ### Required Python Packages
 - `ollama`
@@ -88,7 +88,7 @@ pcap2quiz <pcap_file> [options]
 
 | Option | Short | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--model` | `-m` | `gemma:4` | Ollama model name to use |
+| `--model` | `-m` | `gemma4` | Ollama model name to use |
 | `--num-questions` | `-n` | `None` (Auto) | Target upper limit on the number of generated questions (collects all candidates if omitted) |
 | `--output` | `-o` | PCAP basename | Output directory path |
 | `--locale` | `-l` | Follows env vars | Locale for UI, messages, and prompts (e.g., `C`, `ja`) |
@@ -111,7 +111,7 @@ pcap2quiz <pcap_file> [options]
 
 #### 1. Generate quizzes from all chunks according to packet volume (auto-split every 10 questions)
 ```bash
-pcap2quiz capture.pcap -m gemma:4 --max-chunks 0
+pcap2quiz capture.pcap -m gemma4 --max-chunks 0
 ```
 
 #### 2. Cap total questions at 12 and output into a single file

@@ -23,7 +23,7 @@ def generate_stats_quiz_with_ollama(
     format_kwargs: dict,
     source_label: str,
     stage_title: str,
-    model_name: str = "gemma:4",
+    model_name: str = "gemma4",
 ) -> tuple[str, list[dict], str]:
     """
     統計データ（プロトコル統計 または Endpoints/Conversations）から
@@ -67,7 +67,7 @@ def select_questions_with_ollama(
     candidates: list[dict],
     num_questions: int,
     pcap_filename: str,
-    model_name: str = "gemma:4",
+    model_name: str = "gemma4",
 ) -> tuple[list[dict], str]:
     """
     -n 指定時、収集された全候補からバランスと重複を考慮して上位 num_questions 問を選抜する
@@ -238,7 +238,7 @@ def main():
         )
     )
     parser.add_argument("pcap", help=_("Path to the target PCAP file"))
-    parser.add_argument("-m", "--model", default="gemma:4", help=_("Ollama model name to use (default: gemma:4)"))
+    parser.add_argument("-m", "--model", default="gemma4", help=_("Ollama model name to use (default: gemma4)"))
     parser.add_argument(
         "-n", "--num-questions", type=int, default=None,
         help=_("Target maximum number of generated questions (default: none / auto-collected based on packet volume)")

@@ -199,7 +199,7 @@
 pcap2quiz <pcap_file> [options]
 
 Options:
-  -m, --model MODEL             使用するOllamaモデル名 (デフォルト: gemma:4)
+  -m, --model MODEL             使用するOllamaモデル名 (デフォルト: gemma4)
   -n, --num-questions INT       生成問題数の上限目安 (デフォルト: なし / パケット量に応じ自動収集)
   -o, --output PATH             出力ディレクトリパス (デフォルト: PCAPベース名)
   --locale LOCALE               出力・UI・プロンプトのロケール (例: C, ja / デフォルト: 環境設定に従う)

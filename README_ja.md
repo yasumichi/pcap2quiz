@@ -32,7 +32,7 @@
 - Python 3.10 以上
 - [Wireshark / tshark](https://www.wireshark.org/) （統計抽出および詳細パケット・ペイロード解析に必要）
 - [Ollama](https://ollama.com/) （Local LLM サーバー）
-  - 使用モデル例: `gemma:4`, `gemma2` など
+  - 使用モデル例: `gemma4`, `gemma2` など
 
 ### 必須 Python パッケージ
 - `ollama`
@@ -88,7 +88,7 @@ pcap2quiz <pcap_file> [options]
 
 | オプション | 短縮 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
-| `--model` | `-m` | `gemma:4` | 使用する Ollama モデル名 |
+| `--model` | `-m` | `gemma4` | 使用する Ollama モデル名 |
 | `--num-questions` | `-n` | `None` (自動) | 生成問題数の上限目安（未指定時は全候補を収集） |
 | `--output` | `-o` | PCAPベース名 | 出力ディレクトリパス |
 | `--locale` | `-l` | 環境変数に従う | UI・メッセージ・プロンプトのロケール（例: `C`, `ja`） |
@@ -111,7 +111,7 @@ pcap2quiz <pcap_file> [options]
 
 #### 1. パケット量に応じて全チャンクからクイズを生成（10問ごとに自動分割）
 ```bash
-pcap2quiz capture.pcap -m gemma:4 --max-chunks 0
+pcap2quiz capture.pcap -m gemma4 --max-chunks 0
 ```
 
 #### 2. 問題数上限を 12 問に絞り、1ファイルにまとめて出力

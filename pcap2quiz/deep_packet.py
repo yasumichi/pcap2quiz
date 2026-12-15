@@ -86,7 +86,7 @@ def generate_chunk_quiz_with_ollama(
     total_chunks: int,
     pcap_filename: str,
     macro_summary: str,
-    model_name: str = "gemma:4",
+    model_name: str = "gemma4",
     prompt_template_path: str | Path | None = None,
 ) -> dict:
     """
@@ -160,7 +160,7 @@ def run_deep_packet_pipeline(
     macro_summary: str,
     chunk_size: int = 15,
     max_chunks: int = 20,
-    model_name: str = "gemma:4",
+    model_name: str = "gemma4",
     chunk_prompt_template_path: str | Path | None = None,
 ) -> dict:
     """
